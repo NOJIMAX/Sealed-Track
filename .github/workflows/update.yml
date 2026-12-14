@@ -1,0 +1,56 @@
+name: 毎日の更新
+
+on:
+  schedule:
+    - cron: '17 20 * * *'   # 毎日 5:17（日本時間）
+  workflow_dispatch:
+    inputs:
+      only:
+        description: '晴れる屋を取得するセットを限定（例：DSC,FIC）。空なら通常どおり'
+        required: false
+        default: ''
+      skip_hareruya:
+        description: '晴れる屋の取得をとばす（相場だけ更新）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: データを更新
+        run: node scripts/update.js ${{ inputs.only && format('--only={0}', inputs.only) || '' }} ${{ inputs.skip_hareruya && '--skip-hareruya' || '' }}
+
+      - name: データを保存（commit）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "データ更新 $(TZ=Asia/Tokyo date +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

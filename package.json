@@ -1,0 +1,13 @@
+{
+  "name": "precon-market-watch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "公式の統率者構築済みデッキの晴れる屋買取価格と海外相場を毎日記録して GitHub Pages に表示する",
+  "scripts": {
+    "update": "node scripts/update.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

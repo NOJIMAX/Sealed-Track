@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>プレコン相場ウォッチ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: buylist ledger — deck list on the left, the selected deck's trend and card ledger on the right; stacks on phones */
+:root{
+  --bg:#eef1ee; --surface:#fff; --ink:#16201c; --muted:#5d6a64; --line:#d6ddd8;
+  --buy:#0b6a55; --buy-soft:#dcece6; --market:#3c5a86; --up:#0f7a3a; --down:#b3261e; --warn:#9a5600; --warn-soft:#f6ead8;
+  --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e1412; --surface:#151d1a; --ink:#e4ebe7; --muted:#92a19a; --line:#26322e;
+  --buy:#45c3a0; --buy-soft:#183129; --market:#8fb0e0; --up:#5fd08a; --down:#f08a8c; --warn:#e3a650; --warn-soft:#2c2416; color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--font-body);padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 20px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{font-size:1.5rem;font-weight:900;margin:0}
+header p{margin:0;color:var(--muted);font-size:.88rem}
+.meta{font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.code{font-family:var(--font-mono);font-size:.7rem;font-weight:600;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--muted);white-space:nowrap}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:899px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.side{display:grid;grid-template-rows:auto 1fr;max-height:calc(100vh - 100px);position:sticky;top:12px}
+@media (max-width:899px){.side{position:static;max-height:none}}
+.tools{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+input[type=search],select{width:100%;font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+select{width:auto;font-size:.85rem;padding:5px 8px}
+:focus-visible{outline:2px solid var(--buy);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;padding:5px 12px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+#list{overflow:auto}
+@media (max-width:899px){#list{max-height:46vh}}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;font:inherit;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.item:hover{background:var(--buy-soft)}
+.item[aria-current="true"]{background:var(--buy-soft);box-shadow:inset 3px 0 0 var(--buy)}
+.item .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{font-size:.72rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.item .val{font-family:var(--font-mono);font-weight:600;text-align:right;color:var(--buy)}
+.chg{font-family:var(--font-mono);font-size:.72rem;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chg.up{color:var(--up)} .chg.down{color:var(--down)} .chg.flat{color:var(--muted)}
+main.panel{padding:18px;display:grid;gap:16px}
+@media (max-width:599px){main.panel{padding:12px}}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.dh h2{margin:0;font-size:1.25rem;font-weight:900}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+@media (max-width:699px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{padding:10px 12px 12px;display:grid;gap:2px;align-content:start}
+.tile + .tile{border-left:1px solid var(--line)}
+@media (max-width:699px){.tile + .tile{border-left:0;border-top:1px solid var(--line)}}
+.tile .t{font-size:.75rem;font-weight:700;color:var(--muted)}
+.tile.buy .t{color:var(--buy)} .tile.mkt .t{color:var(--market)}
+.tile .v{font-family:var(--font-mono);font-weight:600;font-size:clamp(1.4rem,3.4vw,2rem);line-height:1.2;font-variant-numeric:tabular-nums}
+.tile .s{font-size:.76rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px}
+.fig{position:relative;height:230px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.76rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.sec h3{margin:0;font-size:1rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{font-size:.72rem;color:var(--muted);text-align:left;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.buy{color:var(--buy)} th.mkt{color:var(--market)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.q{width:2.5em;text-align:right;font-family:var(--font-mono)}
+td.nm{min-width:12em}
+td.nm a{color:var(--ink);text-decoration:none;font-weight:500}
+td.nm a:hover{color:var(--buy);text-decoration:underline}
+td.nm .en{display:block;font-size:.72rem;color:var(--muted)}
+td.nm .note{display:block;font-size:.72rem;color:var(--warn)}
+td.set{white-space:nowrap;font-size:.75rem;color:var(--muted)}
+td.buy{color:var(--buy);font-weight:600}
+.tag{display:inline-block;margin-left:6px;font-size:.66rem;font-weight:700;padding:0 5px;border-radius:3px;vertical-align:1px}
+.tag.cmd{background:var(--ink);color:var(--bg)} .tag.foil{background:var(--buy-soft);color:var(--buy)}
+.pend{color:var(--muted);font-weight:400}
+tr.dim td{color:var(--muted)}
+button.link{font:inherit;font-size:.85rem;border:0;background:none;color:var(--buy);cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+button.ghost{font:inherit;font-size:.82rem;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer;min-height:34px}
+.warn{margin:0;padding:8px 12px;border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--warn);font-size:.84rem}
+.empty{padding:20px 4px;display:grid;gap:8px;max-width:62ch}
+.empty h2{margin:0;font-size:1.15rem}
+.empty p{margin:0}
+footer{font-size:.78rem;color:var(--muted);display:grid;gap:4px;max-width:100ch}
+footer p{margin:0}
+footer a{color:var(--muted)}
+textarea.copyfallback{width:100%;height:110px;font-family:var(--font-mono);font-size:.75rem}
+@media (max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>プレコン相場ウォッチ</h1>
+      <p>公式の統率者構築済みデッキの、晴れる屋の買取価格と海外相場を毎日記録</p>
+    </div>
+    <div class="meta" id="meta">読み込み中…</div>
+  </header>
+
+  <div class="grid">
+    <aside class="panel side">
+      <div class="tools">
+        <input id="q" type="search" placeholder="デッキ名・商品名・セットコード（例：DSC）" aria-label="デッキを探す" autocomplete="off">
+        <div class="row">
+          <div class="seg" role="group" aria-label="晴れる屋の言語"><button type="button" data-l="JP" aria-pressed="true">日本語版</button><button type="button" data-l="EN" aria-pressed="false">英語版</button></div>
+          <select id="sort" aria-label="並び順">
+            <option value="date">発売日が新しい順</option>
+            <option value="buy">買取合計が高い順</option>
+            <option value="up7">買取 7日で上がった順</option>
+            <option value="down7">買取 7日で下がった順</option>
+            <option value="mkt">海外相場が高い順</option>
+          </select>
+        </div>
+      </div>
+      <div id="list"><p class="muted" style="padding:12px;margin:0">読み込み中…</p></div>
+    </aside>
+
+    <main class="panel" id="main">
+      <div class="empty">
+        <h2>デッキを選んでください</h2>
+        <p>左の一覧からデッキを選ぶと、晴れる屋の買取合計と海外相場の推移、カードごとの価格が表示されます。</p>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <p>晴れる屋の価格は、毎朝自動で取得した買取ページの掲載価格（状態良好時）です。実際の査定額は状態・在庫・時期で変わります。デッキ本体のセットのカードを対象にしており、他セットの再録カード（表で「他セット」）は対象外です。</p>
+    <p>海外相場は Scryfall の TCGplayer（米ドル）価格を ECB の為替レートで円換算した目安です。ドル価格がないカードは Cardmarket（ユーロ）を使います。デッキリストは MTGJSON です。</p>
+    <p>晴れる屋へのアクセスは1日1回、セットごとにレアリティなどで分けて検索します（robots.txt で禁止されているページ送り・並べ替えは使いません）。社内用のページです。</p>
+  </footer>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const yen = n => (n == null ? '—' : '¥' + Math.round(n).toLocaleString('ja-JP'));
+const signed = n => (n == null ? '' : (n > 0 ? '+' : n < 0 ? '−' : '±') + '¥' + Math.abs(Math.round(n)).toLocaleString('ja-JP'));
+const cls = n => (n > 0 ? 'up' : n < 0 ? 'down' : 'flat');
+const HR = 'https://www.hareruyamtg.com/ja/purchase/search?product=';
+const front = n => String(n || '').split(' // ')[0];
+
+let index = null, deck = null, current = null, lang = 'JP', showAll = false;
+try { const l = localStorage.getItem('pmw:lang'); if (l === 'EN' || l === 'JP') lang = l; } catch (e) {}
+try { const s = localStorage.getItem('pmw:sort'); if (s) $('#sort').value = s; } catch (e) {}
+
+const buyKey = () => 'buy' + lang;
+
+function renderList() {
+  if (!index) return;
+  const q = $('#q').value.trim().toLowerCase();
+  const k = buyKey(), sort = $('#sort').value;
+  const by = {
+    date: (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name),
+    buy: (a, b) => (b[k] ?? -1) - (a[k] ?? -1),
+    up7: (a, b) => (b[k + '_d7'] ?? -1e12) - (a[k + '_d7'] ?? -1e12),
+    down7: (a, b) => (a[k + '_d7'] ?? 1e12) - (b[k + '_d7'] ?? 1e12),
+    mkt: (a, b) => (b.mkt ?? -1) - (a.mkt ?? -1),
+  }[sort];
+  const ds = index.decks.filter(d => !q || (d.name + ' ' + d.product + ' ' + d.code).toLowerCase().includes(q)).sort(by);
+  $('#list').innerHTML = ds.length ? ds.map(d => {
+    const ch = d[k + '_d7'];
+    return `<button type="button" class="item" data-file="${esc(d.file)}" aria-current="${current === d.file}">
+      <span class="nm">${esc(d.name)}</span><span class="val">${d[k] == null ? '<span class="pend">—</span>' : yen(d[k])}</span>
+      <span class="sub"><span class="code">${esc(d.code)}</span><span>${esc(d.date.slice(0, 7).replace('-', '.'))}</span><span>相場 ${yen(d.mkt)}</span></span>
+      <span class="chg ${cls(ch)}">${ch == null ? '' : '7日 ' + signed(ch)}</span>
+    </button>`;
+  }).join('') : '<p class="muted" style="padding:12px;margin:0">該当するデッキがありません</p>';
+}
+
+function chart(svg, rows) {
+  const W = svg.clientWidth || 700, H = svg.clientHeight || 230, L = W < 520 ? 52 : 70, R = 12, T = 12, B = 26;
+  const series = [
+    { name: '海外相場 合計', color: 'var(--market)', pts: rows.filter(r => r[1] != null).map(r => [r[0], r[1]]) },
+    { name: '晴れる屋 買取合計', color: 'var(--buy)', pts: rows.filter(r => r[lang === 'JP' ? 2 : 3] != null).map(r => [r[0], r[lang === 'JP' ? 2 : 3]]) },
+  ];
+  const all = series.flatMap(s => s.pts);
+  if (!all.length) { svg.innerHTML = ''; return; }
+  const days = [...new Set(all.map(p => p[0]))].sort();
+  const t0 = Date.parse(days[0]), span = Math.max(Date.parse(days[days.length - 1]) - t0, 864e5);
+  let lo = 0, hi = Math.max(...all.map(p => p[1])) * 1.1 || 100;
+  const raw = (hi - lo) / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw || 1))), n = raw / p10;
+  const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p10;
+  hi = Math.ceil(hi / step) * step;
+  const x = d => days.length === 1 ? (L + W - R) / 2 : L + (Date.parse(d) - t0) / span * (W - L - R);
+  const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  let g = '';
+  for (let v = lo; v <= hi + 1e-9; v += step) {
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    g += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">¥${Math.round(v).toLocaleString('ja-JP')}</text>`;
+  }
+  const labels = W < 520 ? [days[0], days[days.length - 1]] : [days[0], days[Math.floor(days.length / 2)], days[days.length - 1]];
+  [...new Set(labels)].forEach((d, i, a) => {
+    const anchor = a.length === 1 ? 'middle' : i === 0 ? 'start' : i === a.length - 1 ? 'end' : 'middle';
+    g += `<text x="${x(d)}" y="${H - 7}" text-anchor="${anchor}" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">${d.slice(5).replace('-', '/')}</text>`;
+  });
+  for (const s of series) {
+    if (!s.pts.length) continue;
+    if (s.pts.length > 1) g += `<path d="${s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+    const p = s.pts[s.pts.length - 1];
+    g += `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(s.name)} ${p[0]} ¥${Math.round(p[1]).toLocaleString('ja-JP')}</title></circle>`;
+  }
+  svg.innerHTML = g;
+}
+
+function renderDeck() {
+  if (!deck) return;
+  const s = index.decks.find(d => d.file === deck.file) || {};
+  const k = buyKey(), hr = deck.hareruya[lang];
+  const cards = deck.cards.slice().sort((a, b) => ((b[lang] && b[lang][0]) || 0) * b.q - ((a[lang] && a[lang][0]) || 0) * a.q || (b.m || 0) * b.q - (a.m || 0) * a.q);
+  const priced = cards.filter(c => c[lang] && c[lang][0] && c.m);
+  const ratio = priced.length ? Math.round(priced.reduce((t, c) => t + c[lang][0] * c.q, 0) / priced.reduce((t, c) => t + c.m * c.q, 0) * 100) : null;
+  const notes = cards.filter(c => c[lang] && c[lang][1]).length;
+  const shown = showAll ? cards : cards.filter(c => !c.b && ((c[lang] && c[lang][0]) || (c.m || 0) >= 100 || c.r));
+  const hidden = cards.length - shown.length;
+  const chg = (v, label) => v == null ? '' : `<span class="chg ${cls(v)}">${label} ${signed(v)}</span>`;
+
+  const row = c => {
+    const b = c[lang];
+    const buy = c.o ? '<span class="pend">他セット</span>' : c.b ? '<span class="pend">基本土地</span>' : b == null ? '<span class="pend">未取得</span>' : b === 0 ? '<span class="pend">掲載なし</span>' : yen(b[0]);
+    const pct = b && b[0] && c.m ? Math.round(b[0] / c.m * 100) + '%' : '';
+    return `<tr class="${b && b[0] ? '' : 'dim'}">
+      <td class="q">${c.q}</td>
+      <td class="nm"><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}${b && b[1] ? `<span class="note">${esc(b[1])}</span>` : ''}</td>
+      <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.r ? '<span class="tag cmd">統率者</span>' : ''}${c.f ? '<span class="tag foil">Foil</span>' : ''}</td>
+      <td class="num">${c.b ? '' : yen(c.m)}</td>
+      <td class="num buy">${buy}</td>
+      <td class="num">${pct}</td>
+    </tr>`;
+  };
+
+  $('#main').innerHTML = `
+    <div class="dh"><h2>${esc(deck.name)}</h2><span class="muted"><span class="code">${esc(deck.code)}</span> ${esc(deck.product)}・発売 ${esc(deck.date)}</span></div>
+    <div class="tiles">
+      <div class="tile buy"><span class="t">晴れる屋 買取合計（${lang === 'JP' ? '日本語版' : '英語版'}）</span><span class="v">${yen(s[k])}</span><span class="s">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span></div>
+      <div class="tile mkt"><span class="t">海外相場 合計</span><span class="v">${yen(s.mkt)}</span><span class="s">${chg(s.mkt_d1, '前日')}${chg(s.mkt_d7, '7日')}<span>$1＝¥${index.fx.usd}</span></span></div>
+      <div class="tile"><span class="t">買取額 ÷ 海外相場</span><span class="v">${ratio == null ? '—' : ratio + '%'}</span><span class="s"><span>買取掲載あり・相場ありの ${priced.length} 種で計算</span></span></div>
+    </div>
+    ${hr && !hr.complete ? '<p class="warn">このセットは晴れる屋の掲載が多く、買取リストを一部しか取得できていません。「掲載なし」のカードは晴れる屋のページで確認してください。</p>' : ''}
+    ${notes ? `<p class="warn">注記のあるカードが ${notes} 種あります（Foilの掲載がない統率者など）。</p>` : ''}
+    <div>
+      <div class="sec"><h3>合計の推移</h3><span class="legend"><span><i style="background:var(--buy)"></i>晴れる屋 買取合計</span><span><i style="background:var(--market)"></i>海外相場 合計</span></span></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="${esc(deck.name)} の買取合計と海外相場の推移"></svg></div>
+    </div>
+    <div class="sec"><h3>カード別 <span class="muted" style="font-weight:400;font-size:.8rem">買取の高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
+    <div class="scroll"><table>
+      <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num mkt">海外相場</th><th class="num buy">晴れる屋 買取</th><th class="num">相場比</th></tr></thead>
+      <tbody>${shown.map(row).join('')}</tbody>
+    </table></div>
+    ${hidden ? `<button type="button" class="link" id="more">${showAll ? '主なカードだけ表示' : `買取掲載なし・相場¥100未満・基本土地の ${hidden} 種も表示`}</button>` : ''}
+  `;
+  const svg = $('#chart');
+  chart(svg, deck.history);
+  new ResizeObserver(() => chart(svg, deck.history)).observe(svg);
+  const more = $('#more'); if (more) more.onclick = () => { showAll = !showAll; renderDeck(); };
+  $('#copy').onclick = () => copyTSV(cards);
+}
+
+async function copyTSV(cards) {
+  const head = ['枚数', 'カード名', '英語名', 'セット', '番号', 'Foil', '海外相場(円)', '晴れる屋買取', '相場比(%)', '注記'];
+  const lines = [head.join('\t')].concat(cards.map(c => {
+    const b = c[lang];
+    return [c.q, c.j || c.n, c.n, c.s, c.no, c.f ? 'Foil' : '', c.m ?? '', b && b[0] ? b[0] : (c.o ? '他セット' : ''), b && b[0] && c.m ? Math.round(b[0] / c.m * 100) : '', b && b[1] || ''].join('\t');
+  }));
+  const btn = $('#copy'), text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'コピーしました'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.className = 'copyfallback'; ta.value = text; btn.closest('.sec').after(ta); ta.select(); btn.textContent = '選択しました（Ctrl+C）'; }
+  setTimeout(() => { if (btn.isConnected) btn.textContent = '表をコピー（TSV）'; }, 2500);
+}
+
+async function openDeck(file) {
+  current = file; renderList();
+  $('#main').innerHTML = '<p class="muted">読み込み中…</p>';
+  try {
+    deck = await (await fetch('data/decks/' + encodeURIComponent(file) + '.json', { cache: 'no-cache' })).json();
+    if (current !== file) return;
+    showAll = false; renderDeck();
+  } catch (e) { $('#main').innerHTML = '<p class="warn">デッキのデータを読み込めませんでした。</p>'; }
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('pmw:lang', l); } catch (e) {}
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+  renderList(); renderDeck();
+}
+
+$('#q').addEventListener('input', renderList);
+$('#sort').addEventListener('change', () => { try { localStorage.setItem('pmw:sort', $('#sort').value); } catch (e) {} renderList(); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('.item'); if (!b) return;
+  location.hash = b.dataset.file;
+  if (window.matchMedia('(max-width: 899px)').matches) $('#main').scrollIntoView({ behavior: 'smooth' });
+});
+window.addEventListener('hashchange', () => { const f = decodeURIComponent(location.hash.slice(1)); if (f && f !== current) openDeck(f); });
+
+fetch('data/index.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
+  index = v;
+  $('#meta').textContent = `更新 ${v.updated}・${v.decks.length}デッキ`;
+  setLang(lang);
+  const f = decodeURIComponent(location.hash.slice(1));
+  if (f && v.decks.some(d => d.file === f)) openDeck(f);
+}).catch(() => { $('#list').innerHTML = '<p class="warn" style="margin:12px">データを読み込めませんでした。初回の更新が終わるまでお待ちください。</p>'; });
+}
+</script>
+</body>
+</html>
