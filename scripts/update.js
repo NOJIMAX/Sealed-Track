@@ -38,13 +38,23 @@ const writeJson = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true })
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 async function get(url, init) {
-  for (let i = 0; i < 3; i++) {
-    const r = await fetch(url, { ...init, headers: { 'User-Agent': UA, Accept: init && init.accept || '*/*', 'Accept-Language': 'ja', ...(init && init.headers) } });
+  let last = '';
+  for (let i = 0; i < 6; i++) {
+    let r;
+    try {
+      r = await fetch(url, { ...init, headers: { 'User-Agent': UA, Accept: init && init.accept || '*/*', 'Accept-Language': 'ja', ...(init && init.headers) } });
+    } catch (e) { last = e.message; await sleep(2000 * 2 ** i); continue; }
     if (r.ok) return r;
-    if (r.status === 429 || r.status >= 500) { await sleep(5000 * (i + 1)); continue; }
+    last = String(r.status);
+    if (r.status === 429 || r.status >= 500) {
+      // 混雑・アクセス制限：Retry-After があれば従い、なければ 2, 4, 8, 16… 秒待って再試行
+      const ra = Number(r.headers.get('retry-after'));
+      await sleep(Math.min(ra > 0 ? ra * 1000 : 2000 * 2 ** i, 60000));
+      continue;
+    }
     throw new Error(`${url} → ${r.status}`);
   }
-  throw new Error(`${url} → 再試行しても取得できませんでした`);
+  throw new Error(`${url} → 再試行しても取得できませんでした（最後の応答：${last}）`);
 }
 
 // ---------- 1. デッキ ----------
@@ -81,16 +91,30 @@ async function fxRates() {
 }
 async function marketPrices(decks) {
   const ids = [...new Set(decks.flatMap(d => d.cards.filter(c => !c.basic && c.sf).map(c => c.sf)))];
+  // 前回の相場を残しておき、取得できなかった分はそれを使う
+  const file = path.join(DATA, 'market.json');
+  const prev = readJson(file, {});
   const prices = {};
+  let failed = 0;
   for (let i = 0; i < ids.length; i += 75) {
-    const r = await get('https://api.scryfall.com/cards/collection', {
-      method: 'POST', accept: 'application/json', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifiers: ids.slice(i, i + 75).map(id => ({ id })) }),
-    });
-    for (const c of (await r.json()).data || []) prices[c.id] = c.prices || {};
-    await sleep(120); // Scryfall の推奨（50〜100ms 以上あける）
+    try {
+      const r = await get('https://api.scryfall.com/cards/collection', {
+        method: 'POST', accept: 'application/json', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifiers: ids.slice(i, i + 75).map(id => ({ id })) }),
+      });
+      for (const c of (await r.json()).data || []) {
+        const p = c.prices || {};
+        prices[c.id] = { usd: p.usd, usd_foil: p.usd_foil, usd_etched: p.usd_etched, eur: p.eur, eur_foil: p.eur_foil };
+      }
+    } catch (e) {
+      failed++;
+      log('海外相場の取得に失敗（前回の値を使います）：' + e.message);
+    }
+    await sleep(600); // Scryfall の検索系 API は毎秒2回までなので間隔をあける
   }
-  log(`海外相場 ${Object.keys(prices).length} / ${ids.length} 枚`);
+  for (const id of ids) if (!prices[id] && prev[id]) prices[id] = prev[id];
+  writeJson(file, prices);
+  log(`海外相場 ${Object.keys(prices).length} / ${ids.length} 枚${failed ? `（${failed} 回失敗・前回の値で補完）` : ''}`);
   return prices;
 }
 function marketYen(p, foil, fx) {
