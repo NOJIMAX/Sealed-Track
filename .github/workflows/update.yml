@@ -10,7 +10,7 @@ on:
         required: false
         default: ''
       skip_hareruya:
-        description: '晴れる屋の取得をとばす（相場だけ更新）'
+        description: '晴れる屋の取得をとばす（デッキリストだけ更新）'
         type: boolean
         default: false
 

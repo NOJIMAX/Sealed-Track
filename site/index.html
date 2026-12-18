@@ -109,7 +109,7 @@ textarea.copyfallback{width:100%;height:110px;font-family:var(--font-mono);font-
   <header>
     <div>
       <h1>プレコン相場ウォッチ</h1>
-      <p>公式の統率者構築済みデッキの、晴れる屋の買取価格と海外相場を毎日記録</p>
+      <p>公式の統率者構築済みデッキの、晴れる屋の買取価格を毎日記録</p>
     </div>
     <div class="meta" id="meta">読み込み中…</div>
   </header>
@@ -125,7 +125,6 @@ textarea.copyfallback{width:100%;height:110px;font-family:var(--font-mono);font-
             <option value="buy">買取合計が高い順</option>
             <option value="up7">買取 7日で上がった順</option>
             <option value="down7">買取 7日で下がった順</option>
-            <option value="mkt">海外相場が高い順</option>
           </select>
         </div>
       </div>
@@ -142,7 +141,7 @@ textarea.copyfallback{width:100%;height:110px;font-family:var(--font-mono);font-
 
   <footer>
     <p>晴れる屋の価格は、毎朝自動で取得した買取ページの掲載価格（状態良好時）です。実際の査定額は状態・在庫・時期で変わります。デッキ本体のセットのカードを対象にしており、他セットの再録カード（表で「他セット」）は対象外です。</p>
-    <p>海外相場は Scryfall の TCGplayer（米ドル）価格を ECB の為替レートで円換算した目安です。ドル価格がないカードは Cardmarket（ユーロ）を使います。デッキリストは MTGJSON です。</p>
+    <p>デッキリストは MTGJSON です。</p>
     <p>晴れる屋へのアクセスは1日1回、セットごとにレアリティなどで分けて検索します（robots.txt で禁止されているページ送り・並べ替えは使いません）。社内用のページです。</p>
   </footer>
 </div>
@@ -172,14 +171,13 @@ function renderList() {
     buy: (a, b) => (b[k] ?? -1) - (a[k] ?? -1),
     up7: (a, b) => (b[k + '_d7'] ?? -1e12) - (a[k + '_d7'] ?? -1e12),
     down7: (a, b) => (a[k + '_d7'] ?? 1e12) - (b[k + '_d7'] ?? 1e12),
-    mkt: (a, b) => (b.mkt ?? -1) - (a.mkt ?? -1),
   }[sort];
   const ds = index.decks.filter(d => !q || (d.name + ' ' + d.product + ' ' + d.code).toLowerCase().includes(q)).sort(by);
   $('#list').innerHTML = ds.length ? ds.map(d => {
     const ch = d[k + '_d7'];
     return `<button type="button" class="item" data-file="${esc(d.file)}" aria-current="${current === d.file}">
       <span class="nm">${esc(d.name)}</span><span class="val">${d[k] == null ? '<span class="pend">—</span>' : yen(d[k])}</span>
-      <span class="sub"><span class="code">${esc(d.code)}</span><span>${esc(d.date.slice(0, 7).replace('-', '.'))}</span><span>相場 ${yen(d.mkt)}</span></span>
+      <span class="sub"><span class="code">${esc(d.code)}</span><span>${esc(d.date.slice(0, 7).replace('-', '.'))}</span><span>${d['hit' + lang] ? '掲載 ' + d['hit' + lang] + '枚' : ''}</span></span>
       <span class="chg ${cls(ch)}">${ch == null ? '' : '7日 ' + signed(ch)}</span>
     </button>`;
   }).join('') : '<p class="muted" style="padding:12px;margin:0">該当するデッキがありません</p>';
@@ -188,8 +186,8 @@ function renderList() {
 function chart(svg, rows) {
   const W = svg.clientWidth || 700, H = svg.clientHeight || 230, L = W < 520 ? 52 : 70, R = 12, T = 12, B = 26;
   const series = [
-    { name: '海外相場 合計', color: 'var(--market)', pts: rows.filter(r => r[1] != null).map(r => [r[0], r[1]]) },
-    { name: '晴れる屋 買取合計', color: 'var(--buy)', pts: rows.filter(r => r[lang === 'JP' ? 2 : 3] != null).map(r => [r[0], r[lang === 'JP' ? 2 : 3]]) },
+    { name: '買取合計（日本語版）', color: lang === 'JP' ? 'var(--buy)' : 'var(--muted)', w: lang === 'JP' ? 2.6 : 1.4, pts: rows.filter(r => r[2] != null).map(r => [r[0], r[2]]) },
+    { name: '買取合計（英語版）', color: lang === 'EN' ? 'var(--buy)' : 'var(--muted)', w: lang === 'EN' ? 2.6 : 1.4, pts: rows.filter(r => r[3] != null).map(r => [r[0], r[3]]) },
   ];
   const all = series.flatMap(s => s.pts);
   if (!all.length) { svg.innerHTML = ''; return; }
@@ -213,7 +211,7 @@ function chart(svg, rows) {
   });
   for (const s of series) {
     if (!s.pts.length) continue;
-    if (s.pts.length > 1) g += `<path d="${s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.2"/>`;
+    if (s.pts.length > 1) g += `<path d="${s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.w}"/>`;
     const p = s.pts[s.pts.length - 1];
     g += `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(s.name)} ${p[0]} ¥${Math.round(p[1]).toLocaleString('ja-JP')}</title></circle>`;
   }
@@ -224,25 +222,23 @@ function renderDeck() {
   if (!deck) return;
   const s = index.decks.find(d => d.file === deck.file) || {};
   const k = buyKey(), hr = deck.hareruya[lang];
-  const cards = deck.cards.slice().sort((a, b) => ((b[lang] && b[lang][0]) || 0) * b.q - ((a[lang] && a[lang][0]) || 0) * a.q || (b.m || 0) * b.q - (a.m || 0) * a.q);
-  const priced = cards.filter(c => c[lang] && c[lang][0] && c.m);
-  const ratio = priced.length ? Math.round(priced.reduce((t, c) => t + c[lang][0] * c.q, 0) / priced.reduce((t, c) => t + c.m * c.q, 0) * 100) : null;
+  const cards = deck.cards.slice().sort((a, b) => ((b[lang] && b[lang][0]) || 0) * b.q - ((a[lang] && a[lang][0]) || 0) * a.q || a.n.localeCompare(b.n));
+  const priced = cards.filter(c => c[lang] && c[lang][0]);
+  const top = priced.slice(0, 5).reduce((t, c) => t + c[lang][0] * c.q, 0);
   const notes = cards.filter(c => c[lang] && c[lang][1]).length;
-  const shown = showAll ? cards : cards.filter(c => !c.b && ((c[lang] && c[lang][0]) || (c.m || 0) >= 100 || c.r));
+  const shown = showAll ? cards : cards.filter(c => !c.b && ((c[lang] && c[lang][0]) || c.r));
   const hidden = cards.length - shown.length;
   const chg = (v, label) => v == null ? '' : `<span class="chg ${cls(v)}">${label} ${signed(v)}</span>`;
 
   const row = c => {
     const b = c[lang];
     const buy = c.o ? '<span class="pend">他セット</span>' : c.b ? '<span class="pend">基本土地</span>' : b == null ? '<span class="pend">未取得</span>' : b === 0 ? '<span class="pend">掲載なし</span>' : yen(b[0]);
-    const pct = b && b[0] && c.m ? Math.round(b[0] / c.m * 100) + '%' : '';
     return `<tr class="${b && b[0] ? '' : 'dim'}">
       <td class="q">${c.q}</td>
       <td class="nm"><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}${b && b[1] ? `<span class="note">${esc(b[1])}</span>` : ''}</td>
       <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.r ? '<span class="tag cmd">統率者</span>' : ''}${c.f ? '<span class="tag foil">Foil</span>' : ''}</td>
-      <td class="num">${c.b ? '' : yen(c.m)}</td>
       <td class="num buy">${buy}</td>
-      <td class="num">${pct}</td>
+      <td class="num">${b && b[0] && c.q > 1 ? yen(b[0] * c.q) : ''}</td>
     </tr>`;
   };
 
@@ -250,21 +246,21 @@ function renderDeck() {
     <div class="dh"><h2>${esc(deck.name)}</h2><span class="muted"><span class="code">${esc(deck.code)}</span> ${esc(deck.product)}・発売 ${esc(deck.date)}</span></div>
     <div class="tiles">
       <div class="tile buy"><span class="t">晴れる屋 買取合計（${lang === 'JP' ? '日本語版' : '英語版'}）</span><span class="v">${yen(s[k])}</span><span class="s">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span></div>
-      <div class="tile mkt"><span class="t">海外相場 合計</span><span class="v">${yen(s.mkt)}</span><span class="s">${chg(s.mkt_d1, '前日')}${chg(s.mkt_d7, '7日')}<span>$1＝¥${index.fx.usd}</span></span></div>
-      <div class="tile"><span class="t">買取額 ÷ 海外相場</span><span class="v">${ratio == null ? '—' : ratio + '%'}</span><span class="s"><span>買取掲載あり・相場ありの ${priced.length} 種で計算</span></span></div>
+      <div class="tile"><span class="t">買取掲載あり</span><span class="v">${priced.length}種</span><span class="s"><span>${s['hit' + lang] || 0}枚 / ${cards.reduce((t, c) => t + c.q, 0)}枚</span></span></div>
+      <div class="tile"><span class="t">上位5種の合計</span><span class="v">${priced.length ? yen(top) : '—'}</span><span class="s"><span>${s[k] ? '買取合計の ' + Math.round(top / s[k] * 100) + '%' : ''}</span></span></div>
     </div>
     ${hr && !hr.complete ? '<p class="warn">このセットは晴れる屋の掲載が多く、買取リストを一部しか取得できていません。「掲載なし」のカードは晴れる屋のページで確認してください。</p>' : ''}
     ${notes ? `<p class="warn">注記のあるカードが ${notes} 種あります（Foilの掲載がない統率者など）。</p>` : ''}
     <div>
-      <div class="sec"><h3>合計の推移</h3><span class="legend"><span><i style="background:var(--buy)"></i>晴れる屋 買取合計</span><span><i style="background:var(--market)"></i>海外相場 合計</span></span></div>
-      <div class="fig"><svg id="chart" role="img" aria-label="${esc(deck.name)} の買取合計と海外相場の推移"></svg></div>
+      <div class="sec"><h3>買取合計の推移</h3><span class="legend"><span><i style="background:var(--buy)"></i>${lang === 'JP' ? '日本語版' : '英語版'}</span><span><i style="background:var(--muted)"></i>${lang === 'JP' ? '英語版' : '日本語版'}</span></span></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="${esc(deck.name)} の買取合計の推移"></svg></div>
     </div>
     <div class="sec"><h3>カード別 <span class="muted" style="font-weight:400;font-size:.8rem">買取の高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
     <div class="scroll"><table>
-      <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num mkt">海外相場</th><th class="num buy">晴れる屋 買取</th><th class="num">相場比</th></tr></thead>
+      <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num buy">晴れる屋 買取</th><th class="num">小計</th></tr></thead>
       <tbody>${shown.map(row).join('')}</tbody>
     </table></div>
-    ${hidden ? `<button type="button" class="link" id="more">${showAll ? '主なカードだけ表示' : `買取掲載なし・相場¥100未満・基本土地の ${hidden} 種も表示`}</button>` : ''}
+    ${hidden ? `<button type="button" class="link" id="more">${showAll ? '主なカードだけ表示' : `買取掲載なし・基本土地の ${hidden} 種も表示`}</button>` : ''}
   `;
   const svg = $('#chart');
   chart(svg, deck.history);
@@ -274,10 +270,10 @@ function renderDeck() {
 }
 
 async function copyTSV(cards) {
-  const head = ['枚数', 'カード名', '英語名', 'セット', '番号', 'Foil', '海外相場(円)', '晴れる屋買取', '相場比(%)', '注記'];
+  const head = ['枚数', 'カード名', '英語名', 'セット', '番号', 'Foil', '晴れる屋買取', '小計', '注記'];
   const lines = [head.join('\t')].concat(cards.map(c => {
     const b = c[lang];
-    return [c.q, c.j || c.n, c.n, c.s, c.no, c.f ? 'Foil' : '', c.m ?? '', b && b[0] ? b[0] : (c.o ? '他セット' : ''), b && b[0] && c.m ? Math.round(b[0] / c.m * 100) : '', b && b[1] || ''].join('\t');
+    return [c.q, c.j || c.n, c.n, c.s, c.no, c.f ? 'Foil' : '', b && b[0] ? b[0] : (c.o ? '他セット' : ''), b && b[0] ? b[0] * c.q : '', b && b[1] || ''].join('\t');
   }));
   const btn = $('#copy'), text = lines.join('\n');
   try { await navigator.clipboard.writeText(text); btn.textContent = 'コピーしました'; }
