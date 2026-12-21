@@ -43,3 +43,13 @@ test('Secret Lair のコラボ名つきカードとザ・リスト再録を照�
   assert.strictEqual(L.pickPrice({ name: 'Angelic Chorus', number: 'BBD-87', set: 'PLST', foil: false }, items, 'EN').price, 100);
   assert.strictEqual(L.nn('094'), '94');
 });
+
+test('コレクターズ版のサージ・Foilは、サージ・Foilの掲載がなければ掲載なし', () => {
+  const items = L.parseHareruya(`【EN】【サージ・Foil】(434)《渦まく知識/Brainstorm》[TRC] 青C
+¥ 30
+【JP】(434)《渦まく知識/Brainstorm》[TRC] 青C
+¥ 20`).items;
+  const card = { name: 'Brainstorm', number: '434', set: 'TRC', foil: true, foilKind: 'サージ' };
+  assert.strictEqual(L.pickPrice(card, items, 'EN').price, 30);
+  assert.strictEqual(L.pickPrice(card, items, 'JP'), null);
+});
