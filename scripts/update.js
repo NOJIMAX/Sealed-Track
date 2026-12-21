@@ -22,8 +22,11 @@ const DATA = path.join(ROOT, 'data');
 const SITE = path.join(ROOT, '_site');
 const UA = 'precon-market-watch/1.0 (+https://github.com/; daily, robots.txt compliant)';
 const HR_GAP_MS = Number(process.env.HARERUYA_GAP_MS) || 2000;   // 晴れる屋へのアクセス間隔
-const HR_MAX_REQUESTS = Number(process.env.HARERUYA_MAX_REQUESTS) || 1500; // 1回の実行での上限
-const HR_SKIP = new Set(['SLD']); // Secret Lair は全シリーズ1セットで非常に大きいので対象外
+const HR_MAX_REQUESTS = Number(process.env.HARERUYA_MAX_REQUESTS) || 2500; // 1回の実行での上限
+const HR_SKIP = new Set(['SLD']); // Secret Lair は全シリーズ1セットで非常に大きいので、セット単位ではなくカード単位で取得
+// Secret Lair 統率者デッキはカード単位で検索：Secret Lair のカードは毎日、ザ・リスト（PLST）の再録は週1回
+const CARD_SEARCH = { SLD: { id: 223, days: 1 }, PLST: { id: 280, days: 7 } };
+const CARD_SEARCH_DECKS = new Set(['SLD']);
 const DAILY_YEARS = 3;
 
 const args = process.argv.slice(2);
@@ -143,17 +146,63 @@ async function updateHareruya(list) {
   log(`晴れる屋：${done} セット更新、計 ${hrCount} 回アクセス`);
   return done;
 }
+// Secret Lair 統率者デッキ：カード名＋セットで1枚ずつ検索（言語を指定せず、日本語版・英語版を1回で取得）
+async function updateCardSearches(list, decks) {
+  const want = {};
+  for (const [file, , code] of list) {
+    if (!CARD_SEARCH_DECKS.has(code) || (ONLY.length && !ONLY.includes(code)) || !decks[file]) continue;
+    for (const c of decks[file].cards) {
+      const cs = CARD_SEARCH[c.set];
+      if (!cs || c.basic) continue;
+      (want[c.set] = want[c.set] || new Set()).add(L.front(c.name));
+    }
+  }
+  let done = 0;
+  for (const [set, names] of Object.entries(want)) {
+    const { id, days } = CARD_SEARCH[set];
+    const p = path.join(DATA, 'hareruya', `cards-${id}.json`);
+    const cache = readJson(p, {});
+    const old = d => !d || (Date.parse(today) - Date.parse(d)) / 864e5 >= days;
+    // まだ一度も取っていないカードは全部、古くなったカードは1日あたり「全体÷日数」枚までに分散して取り直す
+    const missing = [...names].filter(n => !cache[n]);
+    const stale = [...names].filter(n => cache[n] && old(cache[n].fetched))
+      .sort((a, b) => cache[a].fetched.localeCompare(cache[b].fetched))
+      .slice(0, Math.ceil(names.size / days));
+    const todo = missing.concat(stale);
+    for (const name of todo) {
+      try {
+        const r = await hrPage(`product=${encodeURIComponent(name)}&cardset=${id}`);
+        cache[name] = { fetched: today, items: r.items.map(({ lang, foil, special, num, marks, en, code, variant, title, price }) => ({ lang, foil, special, num, marks, en, code, variant, title, price })) };
+        done++;
+      } catch (e) {
+        if (e.limit) { log(e.message + '。残りは次回に取得します'); break; }
+        log(`晴れる屋 ${name}（${set}）の取得に失敗：${e.message}`);
+      }
+    }
+    writeJson(p, cache);
+    log(`晴れる屋 ${set}（カード単位）：${todo.length} 枚中 ${done} 枚を更新`);
+    done = 0;
+  }
+}
+function cardSearchEntries(card) {
+  const cs = CARD_SEARCH[card.set];
+  if (!cs) return null;
+  const cache = cardSearchCache[cs.id] || (cardSearchCache[cs.id] = readJson(path.join(DATA, 'hareruya', `cards-${cs.id}.json`), {}));
+  return cache[L.front(card.name)] || null;
+}
+const cardSearchCache = {};
+
 function hareruyaEntries(code, lang) {
   const out = [];
   let fetched = '', complete = true;
   for (const id of FULL_SET[code] || []) {
     const v = readJson(path.join(DATA, 'hareruya', `${id}-${lang}.json`), null);
     if (!v) return null;
-    out.push(...v.items);
+    out.push(...v.items.filter(i => i.lang === lang));
     if (!fetched || v.fetched < fetched) fetched = v.fetched;
     if (!v.complete) complete = false;
   }
-  return { items: out, fetched, complete };
+  return { items: out, fetched, complete, n: out.length };
 }
 
 // ---------- 3. 集計とサイト用データ ----------
@@ -179,28 +228,35 @@ function build(list, decks) {
   const summary = [];
   for (const [file, name, code, date] of list) {
     const deck = decks[file]; if (!deck) continue;
-    const hr = { JP: hareruyaEntries(code, 'JP'), EN: hareruyaEntries(code, 'EN') };
+    const bySearch = CARD_SEARCH_DECKS.has(code);
+    const hr = bySearch ? { JP: null, EN: null } : { JP: hareruyaEntries(code, 'JP'), EN: hareruyaEntries(code, 'EN') };
     const buy = { JP: 0, EN: 0 }, buyHit = { JP: 0, EN: 0 };
+    let searched = 0, oldest = '';
     const cards = deck.cards.map(c => {
       const row = { q: c.qty, n: c.name, j: c.jp, s: c.set, no: c.number, f: c.foil ? 1 : 0, r: c.role === 'commander' ? 1 : 0, b: c.basic ? 1 : 0 };
-      const own = c.set === code && !c.basic;
+      // Secret Lair 統率者デッキはカード単位の検索結果、それ以外はセットの買取リストで照合
+      const cs = bySearch && !c.basic ? cardSearchEntries(c) : null;
+      const own = !c.basic && (bySearch ? !!CARD_SEARCH[c.set] : c.set === code);
+      if (cs) { searched++; if (!oldest || cs.fetched < oldest) oldest = cs.fetched; }
       for (const lang of ['JP', 'EN']) {
-        if (!own || !hr[lang]) { row[lang] = null; continue; }
-        const hit = L.pickPrice(c, hr[lang].items, lang);
+        const entries = bySearch ? (cs && cs.items) : (hr[lang] && hr[lang].items);
+        if (!own || !entries) { row[lang] = null; continue; }
+        const hit = L.pickPrice(c, entries, lang);
         row[lang] = hit ? [hit.price, hit.note || ''] : 0; // 0 = 掲載なし
         if (hit) { buy[lang] += hit.price * c.qty; buyHit[lang] += c.qty; }
       }
       if (!own && !c.basic) row.o = 1; // 他セットのカード（晴れる屋は自動取得の対象外）
       return row;
     });
+    if (bySearch && searched) for (const lang of ['JP', 'EN']) hr[lang] = { fetched: oldest, complete: true, n: buyHit[lang] ? 1 : 0, bySearch: true };
     const rec = { day: today, file, mkt: null, buyJP: hr.JP ? buy.JP : null, buyEN: hr.EN ? buy.EN : null };
     history.push(rec);
     writeJson(path.join(SITE, 'data', 'decks', file + '.json'), {
       file, name, code, date, product: PRODUCT_JP[code] || code, cards,
-      hareruya: { JP: hr.JP && { fetched: hr.JP.fetched, complete: hr.JP.complete }, EN: hr.EN && { fetched: hr.EN.fetched, complete: hr.EN.complete } },
+      hareruya: { JP: hr.JP && { fetched: hr.JP.fetched, complete: hr.JP.complete, n: hr.JP.n, bySearch: !!hr.JP.bySearch }, EN: hr.EN && { fetched: hr.EN.fetched, complete: hr.EN.complete, n: hr.EN.n, bySearch: !!hr.EN.bySearch } },
       history: history.filter(h => h.file === file).map(h => [h.day, h.mkt, h.buyJP, h.buyEN]),
     });
-    summary.push({ file, name, code, date, product: PRODUCT_JP[code] || code, buyJP: rec.buyJP, buyEN: rec.buyEN, hitJP: buyHit.JP, hitEN: buyHit.EN });
+    summary.push({ file, name, code, date, product: PRODUCT_JP[code] || code, buyJP: rec.buyJP, buyEN: rec.buyEN, hitJP: buyHit.JP, hitEN: buyHit.EN, noneJP: !!(hr.JP && hr.JP.n === 0 && !hr.JP.bySearch), noneEN: !!(hr.EN && hr.EN.n === 0 && !hr.EN.bySearch) });
   }
   history.sort((a, b) => a.day.localeCompare(b.day) || a.file.localeCompare(b.file));
   writeHistory(history);
@@ -228,6 +284,6 @@ function build(list, decks) {
   const list = await updateDecks();
   const decks = {};
   for (const [file] of list) { const d = readJson(path.join(DATA, 'decks', file + '.json'), null); if (d) decks[file] = d; }
-  if (!SKIP_HR) await updateHareruya(list);
+  if (!SKIP_HR) { await updateHareruya(list); await updateCardSearches(list, decks); }
   build(list, decks);
 })().catch(e => { console.error(e); process.exit(1); });

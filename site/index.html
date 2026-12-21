@@ -140,7 +140,7 @@ textarea.copyfallback{width:100%;height:110px;font-family:var(--font-mono);font-
   </div>
 
   <footer>
-    <p>晴れる屋の価格は、毎朝自動で取得した買取ページの掲載価格（状態良好時）です。実際の査定額は状態・在庫・時期で変わります。デッキ本体のセットのカードを対象にしており、他セットの再録カード（表で「他セット」）は対象外です。</p>
+    <p>晴れる屋の価格は、毎朝自動で取得した買取ページの掲載価格（状態良好時）です。実際の査定額は状態・在庫・時期で変わります。デッキ本体のセットのカードを対象にしており、他セットの再録カード（表で「他セット」）は対象外です。Secret Lair 統率者デッキは、Secret Lair のカードとザ・リストの再録を1枚ずつ検索しています。</p>
     <p>デッキリストは MTGJSON です。</p>
     <p>晴れる屋へのアクセスは1日1回、セットごとにレアリティなどで分けて検索します（robots.txt で禁止されているページ送り・並べ替えは使いません）。社内用のページです。</p>
   </footer>
@@ -176,7 +176,7 @@ function renderList() {
   $('#list').innerHTML = ds.length ? ds.map(d => {
     const ch = d[k + '_d7'];
     return `<button type="button" class="item" data-file="${esc(d.file)}" aria-current="${current === d.file}">
-      <span class="nm">${esc(d.name)}</span><span class="val">${d[k] == null ? '<span class="pend">—</span>' : yen(d[k])}</span>
+      <span class="nm">${esc(d.name)}</span><span class="val">${d['none' + lang] ? '<span class="pend">掲載なし</span>' : d[k] == null ? '<span class="pend">—</span>' : yen(d[k])}</span>
       <span class="sub"><span class="code">${esc(d.code)}</span><span>${esc(d.date.slice(0, 7).replace('-', '.'))}</span><span>${d['hit' + lang] ? '掲載 ' + d['hit' + lang] + '枚' : ''}</span></span>
       <span class="chg ${cls(ch)}">${ch == null ? '' : '7日 ' + signed(ch)}</span>
     </button>`;
@@ -249,6 +249,8 @@ function renderDeck() {
       <div class="tile"><span class="t">買取掲載あり</span><span class="v">${priced.length}種</span><span class="s"><span>${s['hit' + lang] || 0}枚 / ${cards.reduce((t, c) => t + c.q, 0)}枚</span></span></div>
       <div class="tile"><span class="t">上位5種の合計</span><span class="v">${priced.length ? yen(top) : '—'}</span><span class="s"><span>${s[k] ? '買取合計の ' + Math.round(top / s[k] * 100) + '%' : ''}</span></span></div>
     </div>
+    ${hr && hr.n === 0 && !hr.bySearch ? `<p class="warn">晴れる屋の買取ページに、この商品の${lang === 'JP' ? '日本語版' : '英語版'}の掲載が1件もありません（取得はできています）。${lang === 'JP' ? '日本語版が発売されていない商品の可能性があります。英語版に切り替えてください。' : ''}</p>` : ''}
+    ${hr && hr.bySearch ? '<p class="warn" style="border-color:var(--line);background:transparent;color:var(--muted)">Secret Lair 統率者デッキは、Secret Lair のカードを毎日、ザ・リスト（PWシンボル付き再版）のカードを週1回、1枚ずつ晴れる屋で検索しています。</p>' : ''}
     ${hr && !hr.complete ? '<p class="warn">このセットは晴れる屋の掲載が多く、買取リストを一部しか取得できていません。「掲載なし」のカードは晴れる屋のページで確認してください。</p>' : ''}
     ${notes ? `<p class="warn">注記のあるカードが ${notes} 種あります（Foilの掲載がない統率者など）。</p>` : ''}
     <div>
