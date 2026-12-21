@@ -120,6 +120,8 @@ async function updateHareruya(list) {
   const cutoff = String(Number(today.slice(0, 4)) - DAILY_YEARS) + today.slice(4);
   const latest = {};
   for (const [, , code, date] of list) if (!latest[code] || date > latest[code]) latest[code] = date;
+  const unknown = Object.keys(latest).filter(c => !FULL_SET[c] && !HR_SKIP.has(c));
+  if (unknown.length) log(`※ 晴れる屋のセットIDが未登録の商品があります：${unknown.join(', ')}（lib/sets.js の FULL_SET に追加してください）`);
   const codes = Object.keys(latest).filter(c => FULL_SET[c] && !HR_SKIP.has(c) && (!ONLY.length || ONLY.includes(c)))
     .sort((a, b) => latest[b].localeCompare(latest[a]));
   let done = 0;
