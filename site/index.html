@@ -55,7 +55,21 @@ select{width:auto;font-size:.85rem;padding:5px 8px}
 .chg{font-family:var(--font-mono);font-size:.72rem;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chg.up{color:var(--up)} .chg.down{color:var(--down)} .chg.flat{color:var(--muted)}
 main.panel{padding:18px;display:grid;gap:16px}
-@media (max-width:599px){main.panel{padding:12px}}
+/* デッキ名〜合計金額は画面上部に固定し、その下の表だけスクロール */
+.mset{display:none}
+@media (max-width:599px){th.setc,td.set,.sub{display:none}.mset{display:block;font-size:.7rem;color:var(--muted);font-family:var(--font-mono)}.th{width:30px;height:42px}.nmw{gap:8px}.dhead.stuck .dh .muted,.dhead.stuck .sum .total .x{display:none}th.hb,th.buy{font-size:.68rem}.lg{display:none}table{font-size:.86rem}th,td{padding-left:4px!important;padding-right:4px!important}td.q{width:1.4em}}
+.nmw{display:flex;gap:10px;align-items:flex-start}
+.th{flex:none;width:38px;height:53px;border-radius:3px;object-fit:cover;background:var(--line);cursor:zoom-in}
+.th.none{cursor:default;opacity:.4}
+#cardpop{position:fixed;z-index:50;width:244px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;display:none}
+#cardpop.on{display:block}
+#cardview{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:24px}
+#cardview.on{display:flex}
+#cardview img{max-width:min(92vw,420px);max-height:86vh;border-radius:16px}
+.dhead{position:sticky;top:0;z-index:5;background:var(--surface);margin:-18px -18px 0;padding:18px 18px 0;border-radius:6px 6px 0 0;display:grid;gap:10px}
+.dhead.stuck{box-shadow:0 6px 10px -8px rgba(0,0,0,.35);border-radius:0}
+.sec,tr{scroll-margin-top:calc(var(--dh,0px) + 12px)}
+@media (max-width:599px){main.panel{padding:12px}.dhead{margin:-12px -12px 0;padding:12px 12px 0;gap:6px}.dhead .dh h2{font-size:1.05rem}.dhead .dh .muted{font-size:.75rem}.sum{padding:8px 0;gap:6px}.sum .v{font-size:1.4rem}.sum .box{padding:6px 8px}.sum .box .n{font-size:1.2rem}.sum .box .x{display:none}.sum .box .l{font-size:.64rem;white-space:nowrap}.sum .box .warnmini{font-size:.58rem}.sum .iftotal{font-size:.78rem}.sum .total .x{font-size:.72rem}}
 .dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
 .dh h2{margin:0;font-size:1.25rem;font-weight:900}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
@@ -192,6 +206,9 @@ const HR = 'https://www.hareruyamtg.com/ja/purchase/search?product=';
 const front = n => String(n || '').split(' // ')[0];
 
 let stock = new Set(), hot = [], hotDate = '';
+// カード画像（Scryfall。日本語版も英語版の画像）
+const sfImg = (id, size) => id ? `https://cards.scryfall.io/${size}/front/${id[0]}/${id[1]}/${id}.jpg` : '';
+const thumb = c => c.i ? `<img class="th" src="${sfImg(c.i, 'small')}" data-big="${sfImg(c.i, 'normal')}" alt="" loading="lazy" decoding="async">` : '<span class="th none"></span>';
 // 東京MTG HOTBUY：名前・セット・版（通常/Foil）が合う行のうち、今の言語の価格がある最安値
 function hbOf(c) {
   if (!hot.length) return null;
@@ -317,21 +334,22 @@ function renderDeck() {
     const buy = st && !(b && b[0]) ? '<span class="pend stock">ストック</span>' : c.o ? '<span class="pend">他セット</span>' : c.b ? '<span class="pend">基本土地</span>' : b == null ? '<span class="pend">未取得</span>' : b === 0 ? '<span class="pend">掲載なし</span>' : yen(b[0]);
     return `<tr class="${(b && b[0]) || HB.get(c) ? '' : 'dim'}${isHit(c) ? ' hl' : ''}">
       <td class="q">${c.q}</td>
-      <td class="nm"><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}${b && b[1] ? `<span class="note">${esc(b[1])}</span>` : ''}</td>
+      <td class="nm"><div class="nmw">${thumb(c)}<div><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}<span class="mset">${esc(c.s)} ${esc(c.no)}${c.r ? '・統率者' : ''}${c.f ? '・Foil' : ''}${isStock(c) ? '・ストック' : ''}</span>${b && b[1] ? `<span class="note">${esc(b[1])}</span>` : ''}</div></div></td>
       <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.r ? '<span class="tag cmd">統率者</span>' : ''}${c.f ? '<span class="tag foil">Foil</span>' : ''}${st ? '<span class="tag stock">ストック</span>' : ''}</td>
       <td class="num buy">${buy}</td>
       <td class="num hb">${hbCell(c)}</td>
-      <td class="num">${b && b[0] && c.q > 1 ? yen(b[0] * c.q) : ''}</td>
+      <td class="num sub">${b && b[0] && c.q > 1 ? yen(b[0] * c.q) : ''}</td>
     </tr>`;
   };
 
   const srow = c => `<tr class="${isHit(c) ? 'hl' : ''}">
       <td class="q">${c.q}</td>
-      <td class="nm"><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}</td>
+      <td class="nm"><div class="nmw">${thumb(c)}<div><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}<span class="mset">${esc(c.s)} ${esc(c.no)}${c.r ? '・統率者' : ''}${c.f ? '・Foil' : ''}${isStock(c) ? '・ストック' : ''}</span></div></div></td>
       <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.f ? '<span class="tag foil">Foil</span>' : ''}</td>
     </tr>`;
 
   $('#main').innerHTML = `
+    <div class="dhead" id="dhead">
     <div class="dh"><h2>${esc(deck.name)}</h2><span class="muted"><span class="code">${esc(deck.code)}</span> ${esc(deck.product)}・発売 ${esc(deck.date)}</span></div>
     <div class="sum">
       <div class="total"><span class="l">買取合計金額（晴れる屋・${lang === 'JP' ? '日本語版' : '英語版'}）</span><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span>${hotCards.length ? `<span class="iftotal">HOTBUY適用時（IF） <b>${yen(ifTotal)}</b> <span class="chg ${cls(ifDiff)}">${signed(ifDiff)}</span></span>` : ''}<span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span></div>
@@ -339,22 +357,23 @@ function renderDeck() {
       <a class="box stock" href="#sec-stock" data-jump="sec-stock"${stockNo.length ? '' : ' aria-disabled="true"'}><span class="l">ストック（買取なし）</span><span class="n">${stockNo.length}<small>種</small></span><span class="x">${cnt(stockNo)}枚</span></a>
       <a class="box hot" href="#sec-priced" data-jump="sec-priced"${hotCards.length ? '' : ' aria-disabled="true"'}><span class="l">東京MTG HOTBUY</span><span class="n">${hotCards.length}<small>種</small></span><span class="x">${hotCards.length ? yen(hotSum) + '・' : ''}${hotDate ? '買取表 ' + esc(hotDate.slice(5).replace('-', '/')) + '発行' : '買取表なし'}</span><span class="warnmini">情報が正しくない場合があります、要確認</span></a>
     </div>
+    </div>
     ${hr && hr.n === 0 && !hr.bySearch ? `<p class="warn">晴れる屋の買取ページに、この商品の${lang === 'JP' ? '日本語版' : '英語版'}の掲載が1件もありません（取得はできています）。${lang === 'JP' ? '日本語版が発売されていない商品の可能性があります。英語版に切り替えてください。' : ''}</p>` : ''}
     ${hr && !hr.complete ? '<p class="warn">このセットは晴れる屋の掲載が多く、買取リストを一部しか取得できていません。「掲載なし」のカードは晴れる屋のページで確認してください。</p>' : ''}
     <div class="sec" id="sec-priced"><h3>買取掲載あり <span class="muted" style="font-weight:400;font-size:.8rem">${priced.length}種・${cnt(priced)}枚・高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
     ${priced.length ? `<div class="scroll"><table>
-      <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num buy">晴れる屋 買取</th><th class="num hb">東京MTG HOTBUY</th><th class="num">小計</th></tr></thead>
+      <thead><tr><th class="num">数</th><th>カード名</th><th class="setc">セット・番号</th><th class="num buy">晴れる屋<span class="lg"> 買取</span></th><th class="num hb"><span class="lg">東京MTG </span>HOTBUY</th><th class="num sub">小計</th></tr></thead>
       <tbody>${priced.map(row).join('')}</tbody>
     </table></div>` : '<p class="muted" style="margin:0">買取掲載のあるカードはありません。</p>'}
     ${stockNo.length ? `<div class="sec" id="sec-stock"><h3>ストックカード（買取価格なし） <span class="muted" style="font-weight:400;font-size:.8rem">${stockNo.length}種・${cnt(stockNo)}枚</span></h3></div>
     <div class="scroll"><table class="stocktbl">
-      <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th></tr></thead>
+      <thead><tr><th class="num">数</th><th>カード名</th><th class="setc">セット・番号</th></tr></thead>
       <tbody>${stockNo.map(srow).join('')}</tbody>
     </table></div>` : ''}
     ${others.length ? `<details class="trend" id="others" ${othersOpen ? 'open' : ''}>
       <summary>そのほかのカード（買取掲載なし・基本土地など） ${others.length}種</summary>
       <div class="scroll"><table>
-        <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num buy">晴れる屋 買取</th><th class="num hb">東京MTG HOTBUY</th><th class="num">小計</th></tr></thead>
+        <thead><tr><th class="num">数</th><th>カード名</th><th class="setc">セット・番号</th><th class="num buy">晴れる屋<span class="lg"> 買取</span></th><th class="num hb"><span class="lg">東京MTG </span>HOTBUY</th><th class="num sub">小計</th></tr></thead>
         <tbody>${others.map(row).join('')}</tbody>
       </table></div>
     </details>` : ''}
@@ -371,6 +390,9 @@ function renderDeck() {
   draw();
   new ResizeObserver(draw).observe(svg);
   const oth = $('#others'); if (oth) oth.addEventListener('toggle', () => { showAll = oth.open; });
+  const dh = $('#dhead');
+  const setDh = () => { if (dh.isConnected) $('#main').style.setProperty('--dh', dh.offsetHeight + 'px'); };
+  setDh(); new ResizeObserver(setDh).observe(dh);
   document.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById(a.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('#copy').onclick = () => copyTSV(priced.concat(stockNo, others));
   const first = document.querySelector('tr.hl'); if (first && scrollToHit) { first.scrollIntoView({ block: 'center' }); scrollToHit = false; }
@@ -415,6 +437,15 @@ $('#list').addEventListener('click', e => {
   if (location.hash.slice(1) === b.dataset.file) { if (deck) renderDeck(); } else location.hash = b.dataset.file;
   if (window.matchMedia('(max-width: 899px)').matches) $('#main').scrollIntoView({ behavior: 'smooth' });
 });
+document.body.insertAdjacentHTML('beforeend', '<img id="cardpop" alt=""><div id="cardview" role="dialog" aria-label="カード画像"><img alt=""></div>');
+const pop = document.getElementById('cardpop'), view = document.getElementById('cardview');
+const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('img.th'); if (!t || !hoverable) return; pop.src = t.dataset.big; pop.classList.add('on'); });
+document.addEventListener('mousemove', e => { if (!pop.classList.contains('on')) return; const w = 244, h = 340; let x = e.clientX + 18, y = e.clientY - h / 2; if (x + w > innerWidth - 8) x = e.clientX - w - 18; y = Math.max(8, Math.min(y, innerHeight - h - 8)); pop.style.left = x + 'px'; pop.style.top = y + 'px'; });
+document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('img.th')) pop.classList.remove('on'); });
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('img.th'); if (t) { view.querySelector('img').src = t.dataset.big; view.classList.add('on'); pop.classList.remove('on'); return; } if (e.target.closest && e.target.closest('#cardview')) view.classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') view.classList.remove('on'); });
+window.addEventListener('scroll', () => { const dh = document.getElementById('dhead'); if (dh) dh.classList.toggle('stuck', dh.getBoundingClientRect().top <= 0 && window.scrollY > 0); }, { passive: true });
 window.addEventListener('hashchange', () => { const f = decodeURIComponent(location.hash.slice(1)); if (f && f !== current) openDeck(f); });
 
 fetch('stock.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '').then(txt => {

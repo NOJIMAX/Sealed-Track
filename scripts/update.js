@@ -237,7 +237,7 @@ function build(list, decks) {
     const buy = { JP: 0, EN: 0 }, buyHit = { JP: 0, EN: 0 };
     let searched = 0, oldest = '';
     const cards = deck.cards.map(c => {
-      const row = { q: c.qty, n: c.name, j: c.jp, s: c.set, no: c.number, f: c.foil ? 1 : 0, r: c.role === 'commander' ? 1 : 0, b: c.basic ? 1 : 0 };
+      const row = { q: c.qty, n: c.name, j: c.jp, s: c.set, no: c.number, f: c.foil ? 1 : 0, r: c.role === 'commander' ? 1 : 0, b: c.basic ? 1 : 0, i: c.sf || '' };
       // Secret Lair 統率者デッキはカード単位の検索結果、それ以外はセットの買取リストで照合
       const cs = bySearch && !c.basic ? cardSearchEntries(c) : null;
       const own = !c.basic && (bySearch ? !!CARD_SEARCH[c.set] : c.set === code);
