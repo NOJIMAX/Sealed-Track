@@ -99,10 +99,21 @@ button.ghost{font:inherit;font-size:.82rem;padding:6px 10px;border:1px solid var
 .empty{padding:20px 4px;display:grid;gap:8px;max-width:62ch}
 .empty h2{margin:0;font-size:1.15rem}
 .empty p{margin:0}
-.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
-.sum .v{font-family:var(--font-mono);font-weight:600;font-size:1.6rem;color:var(--buy);font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:stretch;padding:12px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.sum .total{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.sum .v{font-family:var(--font-mono);font-weight:600;font-size:1.8rem;line-height:1.15;color:var(--buy);font-variant-numeric:tabular-nums}
 .sum .l{font-size:.75rem;font-weight:700;color:var(--muted)}
 .sum .x{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
+.sum .box{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:132px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--buy);border-radius:6px;background:var(--buy-soft);color:var(--ink);text-decoration:none}
+.sum .box .l{color:var(--buy)}
+.sum .box .n{font-family:var(--font-mono);font-weight:600;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.sum .box .n small{font-size:.8rem;margin-left:2px;font-weight:700}
+.sum .box.stock{border-left-color:#b7791f;background:#fbf1dd}
+.sum .box.stock .l{color:#7a4b00}
+.sum .box[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.sum .box:hover{filter:brightness(.97)}
+@media (prefers-color-scheme:dark){.sum .box.stock{background:#3a2b10;border-left-color:#e0a84a}.sum .box.stock .l{color:#f1c780}}
+@media (max-width:600px){.sum{grid-template-columns:1fr 1fr}.sum .total{grid-column:1/-1}.sum .box{min-width:0}}
 details.trend{border:1px solid var(--line);border-radius:6px;padding:0 12px}
 details.trend summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:.9rem;min-height:44px;display:flex;align-items:center;gap:8px}
 details.trend[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
@@ -278,17 +289,18 @@ function renderDeck() {
   $('#main').innerHTML = `
     <div class="dh"><h2>${esc(deck.name)}</h2><span class="muted"><span class="code">${esc(deck.code)}</span> ${esc(deck.product)}・発売 ${esc(deck.date)}</span></div>
     <div class="sum">
-      <span><span class="l">買取合計金額（晴れる屋・${lang === 'JP' ? '日本語版' : '英語版'}）</span><br><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span></span>
-      <span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}<span>買取掲載あり ${priced.length}種・${cnt(priced)}枚</span>${stockNo.length ? `<span>ストック（買取なし） ${stockNo.length}種・${cnt(stockNo)}枚</span>` : ''}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span>
+      <div class="total"><span class="l">買取合計金額（晴れる屋・${lang === 'JP' ? '日本語版' : '英語版'}）</span><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span><span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span></div>
+      <a class="box" href="#sec-priced" data-jump="sec-priced"><span class="l">買取掲載あり</span><span class="n">${priced.length}<small>種</small></span><span class="x">${cnt(priced)}枚</span></a>
+      <a class="box stock" href="#sec-stock" data-jump="sec-stock"${stockNo.length ? '' : ' aria-disabled="true"'}><span class="l">ストック（買取なし）</span><span class="n">${stockNo.length}<small>種</small></span><span class="x">${cnt(stockNo)}枚</span></a>
     </div>
     ${hr && hr.n === 0 && !hr.bySearch ? `<p class="warn">晴れる屋の買取ページに、この商品の${lang === 'JP' ? '日本語版' : '英語版'}の掲載が1件もありません（取得はできています）。${lang === 'JP' ? '日本語版が発売されていない商品の可能性があります。英語版に切り替えてください。' : ''}</p>` : ''}
     ${hr && !hr.complete ? '<p class="warn">このセットは晴れる屋の掲載が多く、買取リストを一部しか取得できていません。「掲載なし」のカードは晴れる屋のページで確認してください。</p>' : ''}
-    <div class="sec"><h3>買取掲載あり <span class="muted" style="font-weight:400;font-size:.8rem">${priced.length}種・${cnt(priced)}枚・高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
+    <div class="sec" id="sec-priced"><h3>買取掲載あり <span class="muted" style="font-weight:400;font-size:.8rem">${priced.length}種・${cnt(priced)}枚・高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
     ${priced.length ? `<div class="scroll"><table>
       <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num buy">晴れる屋 買取</th><th class="num">小計</th></tr></thead>
       <tbody>${priced.map(row).join('')}</tbody>
     </table></div>` : '<p class="muted" style="margin:0">買取掲載のあるカードはありません。</p>'}
-    ${stockNo.length ? `<div class="sec"><h3>ストックカード（買取価格なし） <span class="muted" style="font-weight:400;font-size:.8rem">${stockNo.length}種・${cnt(stockNo)}枚</span></h3></div>
+    ${stockNo.length ? `<div class="sec" id="sec-stock"><h3>ストックカード（買取価格なし） <span class="muted" style="font-weight:400;font-size:.8rem">${stockNo.length}種・${cnt(stockNo)}枚</span></h3></div>
     <div class="scroll"><table class="stocktbl">
       <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th></tr></thead>
       <tbody>${stockNo.map(srow).join('')}</tbody>
@@ -313,6 +325,7 @@ function renderDeck() {
   draw();
   new ResizeObserver(draw).observe(svg);
   const oth = $('#others'); if (oth) oth.addEventListener('toggle', () => { showAll = oth.open; });
+  document.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById(a.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('#copy').onclick = () => copyTSV(priced.concat(stockNo, others));
   const first = document.querySelector('tr.hl'); if (first && scrollToHit) { first.scrollIntoView({ block: 'center' }); scrollToHit = false; }
 }
