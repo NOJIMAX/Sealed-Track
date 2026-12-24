@@ -102,6 +102,9 @@ button.ghost{font:inherit;font-size:.82rem;padding:6px 10px;border:1px solid var
 .sum{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:stretch;padding:12px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
 .sum .total{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
 .sum .v{font-family:var(--font-mono);font-weight:600;font-size:1.8rem;line-height:1.15;color:var(--buy);font-variant-numeric:tabular-nums}
+.sum .iftotal{font-size:.85rem;color:var(--muted)}
+.sum .iftotal b{font-family:var(--font-mono);font-weight:600;color:#b3261e;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.sum .iftotal b{color:#ff8a80}}
 .sum .l{font-size:.75rem;font-weight:700;color:var(--muted)}
 .sum .x{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
 .sum .box{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:132px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--buy);border-radius:6px;background:var(--buy-soft);color:var(--ink);text-decoration:none}
@@ -295,6 +298,10 @@ function renderDeck() {
   const has = c => (c[lang] && c[lang][0]) || HB.get(c);
   const hotCards = cards.filter(c => HB.get(c));
   const hotSum = hotCards.reduce((t, c) => t + HB.get(c).p * c.q, 0);
+  // IF：HOTBUY に載っているカードは HOTBUY の価格、それ以外は晴れる屋の価格で合計
+  const hrTotal = cards.reduce((t, c) => t + ((c[lang] && c[lang][0]) || 0) * c.q, 0);
+  const ifTotal = hrTotal + hotCards.reduce((t, c) => t + (HB.get(c).p - ((c[lang] && c[lang][0]) || 0)) * c.q, 0);
+  const ifDiff = ifTotal - hrTotal;
   const hbCell = c => { const h = HB.get(c), b = c[lang]; if (!h) return ''; const win = !(b && b[0]) || h.p > b[0];
     return `<span class="${win ? 'hbwin' : ''}">${yen(h.p)}</span>${h.kind ? `<span class="note">${esc(h.kind)}</span>` : ''}${h.multi ? '<span class="note">イラスト違いあり・安い方</span>' : ''}`; };
   const stockNo = cards.filter(c => !has(c) && isStock(c));   // ストックカード（買取価格なし）
@@ -326,7 +333,7 @@ function renderDeck() {
   $('#main').innerHTML = `
     <div class="dh"><h2>${esc(deck.name)}</h2><span class="muted"><span class="code">${esc(deck.code)}</span> ${esc(deck.product)}・発売 ${esc(deck.date)}</span></div>
     <div class="sum">
-      <div class="total"><span class="l">買取合計金額（晴れる屋・${lang === 'JP' ? '日本語版' : '英語版'}）</span><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span><span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span></div>
+      <div class="total"><span class="l">買取合計金額（晴れる屋・${lang === 'JP' ? '日本語版' : '英語版'}）</span><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span>${hotCards.length ? `<span class="iftotal">HOTBUY適用時（IF） <b>${yen(ifTotal)}</b> <span class="chg ${cls(ifDiff)}">${signed(ifDiff)}</span></span>` : ''}<span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span></div>
       <a class="box" href="#sec-priced" data-jump="sec-priced"><span class="l">買取掲載あり</span><span class="n">${priced.length}<small>種</small></span><span class="x">${cnt(priced)}枚</span></a>
       <a class="box stock" href="#sec-stock" data-jump="sec-stock"${stockNo.length ? '' : ' aria-disabled="true"'}><span class="l">ストック（買取なし）</span><span class="n">${stockNo.length}<small>種</small></span><span class="x">${cnt(stockNo)}枚</span></a>
       <a class="box hot" href="#sec-priced" data-jump="sec-priced"${hotCards.length ? '' : ' aria-disabled="true"'}><span class="l">東京MTG HOTBUY</span><span class="n">${hotCards.length}<small>種</small></span><span class="x">${hotCards.length ? yen(hotSum) + '・' : ''}${hotDate ? '買取表 ' + esc(hotDate.slice(5).replace('-', '/')) + '発行' : '買取表なし'}</span></a>
