@@ -3,6 +3,9 @@ name: 毎日の更新
 on:
   schedule:
     - cron: '17 20 * * *'   # 毎日 5:17（日本時間）
+  push:
+    branches: [main]
+    paths: ['stock.txt', 'site/**']   # 低額ストックや画面を編集したら、取得なしでサイトだけ作り直す
   workflow_dispatch:
     inputs:
       only:
@@ -38,7 +41,7 @@ jobs:
           node-version: 24
 
       - name: データを更新
-        run: node scripts/update.js ${{ inputs.only && format('--only={0}', inputs.only) || '' }} ${{ inputs.skip_hareruya && '--skip-hareruya' || '' }}
+        run: node scripts/update.js ${{ inputs.only && format('--only={0}', inputs.only) || '' }} ${{ (inputs.skip_hareruya || github.event_name == 'push') && '--skip-hareruya' || '' }}
 
       - name: データを保存（commit）
         run: |

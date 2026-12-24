@@ -1,0 +1,78 @@
+# 低額ストックカード
+# 買取がついていなくても、デッキの表に「ストック」として表示します。
+# 1行に1枚。日本語名・英語名のどちらでもOK（大文字小文字・スペース・「’」と「'」の違いは無視）。
+# 「 / 」で区切ると別名も書けます（例：うちにいる獣 / Beast Within）。
+# 「#」で始まる行はメモとして無視されます。
+# このファイルを GitHub 上で編集して保存（Commit）すると、数分でサイトに反映されます。
+
+# --- 呪文 ---
+剣を鍬に
+counterspell
+冒涜の行動
+威圧のタリスマン
+うちにいる獣 / Beast Within
+暗殺者の戦利品
+自然の知識
+不屈の自然
+混沌のねじれ
+独創のタリスマン
+耽溺のタリスマン
+Talisman of Hierarchy
+断れない提案
+速足のブーツ
+Dark Ritual
+苦渋の破棄
+Ignoble Hierarch
+稲妻のすね当て
+木霊の手の内
+ディミーアの印鑑
+ボロスの魔除け
+秘儀の否定
+友なる石
+野生の律動
+過大な贈り物
+ドビンの拒否権 / Dovin's Veto
+白鳥の歌
+成長のらせん
+破滅の根本原理
+ガラクの蜂起
+思考の器
+エルフの神秘家
+桜族の長老
+永遠の証人
+ラクドスの魔除け
+虚空裂き
+プロパガンダ
+Temur Ascendancy
+滅ぼし
+Kutzil, Malamet Exemplar
+灯の燼滅
+Victimize
+アニーの加入
+命取りの論争
+Faeburrow Elder
+Avacyn’s Pilgrim
+大勝ち
+Morophon, the Boundless
+Ghostly Prison
+反発のタリスマン
+ponder
+
+# --- 土地 ---
+聖遺の塔
+秘儀の聖域
+世界樹 / The World Tree
+硫黄泉
+Ziatora’s Proving Ground
+訓練施設
+Morphic Pool
+Vault of Champions
+Karplusan Forest
+Brushland
+ならず者の道
+Shattered Sanctum
+Flooded Grove
+Fetid Heath
+Cascade Bluffs
+Twilight Mire
+Temple of Silence

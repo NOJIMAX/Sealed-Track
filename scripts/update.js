@@ -225,6 +225,8 @@ function build(list, decks) {
   fs.rmSync(SITE, { recursive: true, force: true });
   fs.mkdirSync(path.join(SITE, 'data', 'decks'), { recursive: true });
   for (const f of fs.readdirSync(path.join(ROOT, 'site'))) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(SITE, f));
+  // 低額ストックの一覧（画面側で読み込んで表示に使う）
+  if (fs.existsSync(path.join(ROOT, 'stock.txt'))) fs.copyFileSync(path.join(ROOT, 'stock.txt'), path.join(SITE, 'stock.txt'));
 
   let history = readHistory().filter(r => r.day !== today);
   const summary = [];

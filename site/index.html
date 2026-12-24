@@ -88,6 +88,8 @@ td.nm .note{display:block;font-size:.72rem;color:var(--warn)}
 td.set{white-space:nowrap;font-size:.75rem;color:var(--muted)}
 td.buy{color:var(--buy);font-weight:600}
 .tag{display:inline-block;margin-left:6px;font-size:.66rem;font-weight:700;padding:0 5px;border-radius:3px;vertical-align:1px}
+.tag.stock{background:#f3e3c3;color:#7a4b00} .pend.stock{color:#7a4b00;font-weight:700}
+@media (prefers-color-scheme:dark){.tag.stock{background:#4a3511;color:#f1c780}.pend.stock{color:#f1c780}}
 .tag.cmd{background:var(--ink);color:var(--bg)} .tag.foil{background:var(--buy-soft);color:var(--buy)}
 .pend{color:var(--muted);font-weight:400}
 tr.dim td{color:var(--muted)}
@@ -169,6 +171,9 @@ const cls = n => (n > 0 ? 'up' : n < 0 ? 'down' : 'flat');
 const HR = 'https://www.hareruyamtg.com/ja/purchase/search?product=';
 const front = n => String(n || '').split(' // ')[0];
 
+let stock = new Set();
+const snorm = s => (s || '').normalize('NFKC').toLowerCase().replace(/[(（][^)）]*[)）]/g, '').replace(/[’‘`]/g, "'").replace(/[\s・,，、.]/g, '');
+const isStock = c => [c.n, front(c.n), c.j, front(c.j || '')].some(x => x && stock.has(snorm(x)));
 let index = null, deck = null, current = null, lang = 'JP', showAll = false, trendOpen = false, scrollToHit = false;
 try { const l = localStorage.getItem('pmw:lang'); if (l === 'EN' || l === 'JP') lang = l; } catch (e) {}
 try { const s = localStorage.getItem('pmw:sort'); if (s) $('#sort').value = s; } catch (e) {}
@@ -244,36 +249,57 @@ function renderDeck() {
   const cards = deck.cards.slice().sort((a, b) => ((b[lang] && b[lang][0]) || 0) * b.q - ((a[lang] && a[lang][0]) || 0) * a.q || a.n.localeCompare(b.n));
   const priced = cards.filter(c => c[lang] && c[lang][0]);
   const notes = cards.filter(c => c[lang] && c[lang][1]).length;
-  const shown = showAll ? cards : cards.filter(c => !c.b && ((c[lang] && c[lang][0]) || c.r || isHit(c)));
-  const hidden = cards.length - shown.length;
+  const has = c => c[lang] && c[lang][0];
+  const stockNo = cards.filter(c => !has(c) && isStock(c));   // ストックカード（買取価格なし）
+  const others = cards.filter(c => !has(c) && !isStock(c));   // それ以外の買取なしカード
+  const othersOpen = showAll || others.some(isHit);
+  const cnt = a => a.reduce((t, c) => t + c.q, 0);
   const chg = (v, label) => v == null ? '' : `<span class="chg ${cls(v)}">${label} ${signed(v)}</span>`;
 
   const row = c => {
     const b = c[lang];
-    const buy = c.o ? '<span class="pend">他セット</span>' : c.b ? '<span class="pend">基本土地</span>' : b == null ? '<span class="pend">未取得</span>' : b === 0 ? '<span class="pend">掲載なし</span>' : yen(b[0]);
+    const st = isStock(c);
+    const buy = st && !(b && b[0]) ? '<span class="pend stock">ストック</span>' : c.o ? '<span class="pend">他セット</span>' : c.b ? '<span class="pend">基本土地</span>' : b == null ? '<span class="pend">未取得</span>' : b === 0 ? '<span class="pend">掲載なし</span>' : yen(b[0]);
     return `<tr class="${b && b[0] ? '' : 'dim'}${isHit(c) ? ' hl' : ''}">
       <td class="q">${c.q}</td>
       <td class="nm"><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}${b && b[1] ? `<span class="note">${esc(b[1])}</span>` : ''}</td>
-      <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.r ? '<span class="tag cmd">統率者</span>' : ''}${c.f ? '<span class="tag foil">Foil</span>' : ''}</td>
+      <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.r ? '<span class="tag cmd">統率者</span>' : ''}${c.f ? '<span class="tag foil">Foil</span>' : ''}${st ? '<span class="tag stock">ストック</span>' : ''}</td>
       <td class="num buy">${buy}</td>
       <td class="num">${b && b[0] && c.q > 1 ? yen(b[0] * c.q) : ''}</td>
     </tr>`;
   };
 
+  const srow = c => `<tr class="${isHit(c) ? 'hl' : ''}">
+      <td class="q">${c.q}</td>
+      <td class="nm"><a href="${HR}${encodeURIComponent(front(c.n))}" target="_blank" rel="noopener">${esc(c.j || c.n)}</a>${c.j ? `<span class="en">${esc(c.n)}</span>` : ''}</td>
+      <td class="set"><span class="mono">${esc(c.s)} ${esc(c.no)}</span>${c.f ? '<span class="tag foil">Foil</span>' : ''}</td>
+    </tr>`;
+
   $('#main').innerHTML = `
     <div class="dh"><h2>${esc(deck.name)}</h2><span class="muted"><span class="code">${esc(deck.code)}</span> ${esc(deck.product)}・発売 ${esc(deck.date)}</span></div>
     <div class="sum">
-      <span><span class="l">晴れる屋 買取合計（${lang === 'JP' ? '日本語版' : '英語版'}）</span><br><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span></span>
-      <span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}<span>買取掲載 ${priced.length}種・${s['hit' + lang] || 0}枚</span>${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span>
+      <span><span class="l">買取合計金額（晴れる屋・${lang === 'JP' ? '日本語版' : '英語版'}）</span><br><span class="v">${s['none' + lang] ? '掲載なし' : yen(s[k])}</span></span>
+      <span class="x">${chg(s[k + '_d1'], '前日')}${chg(s[k + '_d7'], '7日')}<span>買取掲載あり ${priced.length}種・${cnt(priced)}枚</span>${stockNo.length ? `<span>ストック（買取なし） ${stockNo.length}種・${cnt(stockNo)}枚</span>` : ''}${hr ? `<span>取得 ${esc(hr.fetched)}</span>` : '<span>まだ取得していません</span>'}</span>
     </div>
     ${hr && hr.n === 0 && !hr.bySearch ? `<p class="warn">晴れる屋の買取ページに、この商品の${lang === 'JP' ? '日本語版' : '英語版'}の掲載が1件もありません（取得はできています）。${lang === 'JP' ? '日本語版が発売されていない商品の可能性があります。英語版に切り替えてください。' : ''}</p>` : ''}
     ${hr && !hr.complete ? '<p class="warn">このセットは晴れる屋の掲載が多く、買取リストを一部しか取得できていません。「掲載なし」のカードは晴れる屋のページで確認してください。</p>' : ''}
-    <div class="sec"><h3>カード別の買取価格 <span class="muted" style="font-weight:400;font-size:.8rem">高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
-    <div class="scroll"><table>
+    <div class="sec"><h3>買取掲載あり <span class="muted" style="font-weight:400;font-size:.8rem">${priced.length}種・${cnt(priced)}枚・高い順</span></h3><button type="button" class="ghost" id="copy">表をコピー（TSV）</button></div>
+    ${priced.length ? `<div class="scroll"><table>
       <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num buy">晴れる屋 買取</th><th class="num">小計</th></tr></thead>
-      <tbody>${shown.map(row).join('')}</tbody>
-    </table></div>
-    ${hidden ? `<button type="button" class="link" id="more">${showAll ? '買取掲載のあるカードだけ表示' : `買取掲載なし・基本土地の ${hidden} 種も表示`}</button>` : ''}
+      <tbody>${priced.map(row).join('')}</tbody>
+    </table></div>` : '<p class="muted" style="margin:0">買取掲載のあるカードはありません。</p>'}
+    ${stockNo.length ? `<div class="sec"><h3>ストックカード（買取価格なし） <span class="muted" style="font-weight:400;font-size:.8rem">${stockNo.length}種・${cnt(stockNo)}枚</span></h3></div>
+    <div class="scroll"><table class="stocktbl">
+      <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th></tr></thead>
+      <tbody>${stockNo.map(srow).join('')}</tbody>
+    </table></div>` : ''}
+    ${others.length ? `<details class="trend" id="others" ${othersOpen ? 'open' : ''}>
+      <summary>そのほかのカード（買取掲載なし・基本土地など） ${others.length}種</summary>
+      <div class="scroll"><table>
+        <thead><tr><th class="num">数</th><th>カード名</th><th>セット・番号</th><th class="num buy">晴れる屋 買取</th><th class="num">小計</th></tr></thead>
+        <tbody>${others.map(row).join('')}</tbody>
+      </table></div>
+    </details>` : ''}
     ${notes ? `<p class="muted" style="margin:0;font-size:.8rem">注記のあるカードが ${notes} 種あります（Foilの掲載がない統率者など）。</p>` : ''}
     ${hr && hr.bySearch ? '<p class="muted" style="margin:0;font-size:.8rem">Secret Lair 統率者デッキは、Secret Lair のカードを毎日、ザ・リスト（PWシンボル付き再版）のカードを週1回、1枚ずつ晴れる屋で検索しています。</p>' : ''}
     <details class="trend" id="trend" ${trendOpen ? 'open' : ''}>
@@ -286,16 +312,16 @@ function renderDeck() {
   det.addEventListener('toggle', () => { trendOpen = det.open; draw(); });
   draw();
   new ResizeObserver(draw).observe(svg);
-  const more = $('#more'); if (more) more.onclick = () => { showAll = !showAll; renderDeck(); };
-  $('#copy').onclick = () => copyTSV(cards);
+  const oth = $('#others'); if (oth) oth.addEventListener('toggle', () => { showAll = oth.open; });
+  $('#copy').onclick = () => copyTSV(priced.concat(stockNo, others));
   const first = document.querySelector('tr.hl'); if (first && scrollToHit) { first.scrollIntoView({ block: 'center' }); scrollToHit = false; }
 }
 
 async function copyTSV(cards) {
-  const head = ['枚数', 'カード名', '英語名', 'セット', '番号', 'Foil', '晴れる屋買取', '小計', '注記'];
+  const head = ['枚数', 'カード名', '英語名', 'セット', '番号', 'Foil', '晴れる屋買取', '小計', 'ストック', '注記'];
   const lines = [head.join('\t')].concat(cards.map(c => {
     const b = c[lang];
-    return [c.q, c.j || c.n, c.n, c.s, c.no, c.f ? 'Foil' : '', b && b[0] ? b[0] : (c.o ? '他セット' : ''), b && b[0] ? b[0] * c.q : '', b && b[1] || ''].join('\t');
+    return [c.q, c.j || c.n, c.n, c.s, c.no, c.f ? 'Foil' : '', b && b[0] ? b[0] : (c.o ? '他セット' : ''), b && b[0] ? b[0] * c.q : '', isStock(c) ? 'ストック' : '', b && b[1] || ''].join('\t');
   }));
   const btn = $('#copy'), text = lines.join('\n');
   try { await navigator.clipboard.writeText(text); btn.textContent = 'コピーしました'; }
@@ -332,7 +358,10 @@ $('#list').addEventListener('click', e => {
 });
 window.addEventListener('hashchange', () => { const f = decodeURIComponent(location.hash.slice(1)); if (f && f !== current) openDeck(f); });
 
-fetch('data/index.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
+fetch('stock.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '').then(txt => {
+  for (const line of txt.split(/\r?\n/)) { const l = line.trim(); if (!l || l.startsWith('#')) continue; for (const n of l.split(/\s[/／]\s|／/)) if (n.trim()) stock.add(snorm(n.trim())); }
+  return fetch('data/index.json', { cache: 'no-cache' });
+}).then(r => r.json()).then(v => {
   index = v;
   $('#meta').textContent = `更新 ${v.updated}・${v.decks.length}デッキ`;
   setLang(lang);
