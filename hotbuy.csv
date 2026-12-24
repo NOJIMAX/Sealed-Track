@@ -1,9 +1,10 @@
 # 東京MTG HOTBUY（買取表）
 # 発行日: 2026-12-24
+# 画像: hbl01_007981.jpg hbl02_007524.jpg hbl03_006990.jpg hbl04_007028.jpg hbl05_006722.jpg hbl06_006622.jpg hbl07_006643.jpg hbl08_006668.jpg hbl09_006678.jpg hbl11_006633.jpg hbl13_006790.jpg hbl14_006857.jpg hbl19_000470.jpg hbl20_000298.jpg hbl21_000316.jpg hbl22_000382.jpg hbl26_000176.jpg hbl27_000296.jpg hbl28_000225.jpg hbl29_000196.jpg hbl30_000180.jpg
 # 出典: https://tokyomtg.com/content.html?p=hotbuylist の買取表画像から読み取り
 # 列: カード名, セット（空白区切り。ALL=全セット、空欄=指定なし）, JP価格, JPの版（空欄=通常版、FOIL・SURGE など）, EN価格, ENの版
 # 価格が空欄の言語は買取表に記載なし。カード名の * は「読めなかった部分」（その部分は何でも一致）。
-# 買取表が新しくなったら、このファイルを差し替えて「発行日」を書き換えてください。
+# 毎日1回、予約タスクが買取表を確認し、画像が変わっていたら読み直して差し替えます（手順は tools/HOTBUY.md）。
 name,sets,jp,jp_kind,en,en_kind
 ビバリー・クラッシャー医師,TRK,900,,800,
 データ少佐,TRK,800,,400,
