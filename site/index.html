@@ -10,15 +10,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
 /* Layout: buylist ledger — deck list on the left, the selected deck's trend and card ledger on the right; stacks on phones */
-:root{
+:root{color-scheme:light;
   --bg:#eef1ee; --surface:#fff; --ink:#16201c; --muted:#5d6a64; --line:#d6ddd8;
   --buy:#0b6a55; --buy-soft:#dcece6; --market:#3c5a86; --up:#0f7a3a; --down:#b3261e; --warn:#9a5600; --warn-soft:#f6ead8;
   --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#0e1412; --surface:#151d1a; --ink:#e4ebe7; --muted:#92a19a; --line:#26322e;
-  --buy:#45c3a0; --buy-soft:#183129; --market:#8fb0e0; --up:#5fd08a; --down:#f08a8c; --warn:#e3a650; --warn-soft:#2c2416; color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -103,7 +100,6 @@ td.set{white-space:nowrap;font-size:.75rem;color:var(--muted)}
 td.buy{color:var(--buy);font-weight:600}
 .tag{display:inline-block;margin-left:6px;font-size:.66rem;font-weight:700;padding:0 5px;border-radius:3px;vertical-align:1px}
 .tag.stock{background:#f3e3c3;color:#7a4b00} .pend.stock{color:#7a4b00;font-weight:700}
-@media (prefers-color-scheme:dark){.tag.stock{background:#4a3511;color:#f1c780}.pend.stock{color:#f1c780}}
 .tag.cmd{background:var(--ink);color:var(--bg)} .tag.foil{background:var(--buy-soft);color:var(--buy)}
 .pend{color:var(--muted);font-weight:400}
 tr.dim td{color:var(--muted)}
@@ -118,7 +114,6 @@ button.ghost{font:inherit;font-size:.82rem;padding:6px 10px;border:1px solid var
 .sum .v{font-family:var(--font-mono);font-weight:600;font-size:1.8rem;line-height:1.15;color:var(--buy);font-variant-numeric:tabular-nums}
 .sum .iftotal{font-size:.85rem;color:var(--muted)}
 .sum .iftotal b{font-family:var(--font-mono);font-weight:600;color:#b3261e;font-variant-numeric:tabular-nums}
-@media (prefers-color-scheme:dark){.sum .iftotal b{color:#ff8a80}}
 .sum .l{font-size:.75rem;font-weight:700;color:var(--muted)}
 .sum .x{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
 .sum .box{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:132px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--buy);border-radius:6px;background:var(--buy-soft);color:var(--ink);text-decoration:none}
@@ -132,10 +127,8 @@ th.hb{color:#b3261e}
 .sum .box.hot{border-left-color:#b3261e;background:#fbe4e1}
 .sum .box.hot .l{color:#b3261e}
 .sum .box .warnmini{font-size:.68rem;line-height:1.3;color:var(--muted);margin-top:2px}
-@media (prefers-color-scheme:dark){.sum .box.hot{background:#3d1714;border-left-color:#ff8a80}.sum .box.hot .l,td.hb .hbwin,th.hb{color:#ff8a80}}
 .sum .box[aria-disabled="true"]{opacity:.55;pointer-events:none}
 .sum .box:hover{filter:brightness(.97)}
-@media (prefers-color-scheme:dark){.sum .box.stock{background:#3a2b10;border-left-color:#e0a84a}.sum .box.stock .l{color:#f1c780}}
 @media (max-width:760px){.sum{grid-template-columns:1fr 1fr 1fr}.sum .total{grid-column:1/-1}.sum .box{min-width:0}}
 details.trend{border:1px solid var(--line);border-radius:6px;padding:0 12px}
 details.trend summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:.9rem;min-height:44px;display:flex;align-items:center;gap:8px}
