@@ -5,7 +5,7 @@ on:
     - cron: '17 20 * * *'   # 毎日 5:17（日本時間）
   push:
     branches: [main]
-    paths: ['stock.txt', 'site/**']   # 低額ストックや画面を編集したら、取得なしでサイトだけ作り直す
+    paths: ['stock.txt', 'hotbuy.csv', 'site/**']   # 低額ストックや画面を編集したら、取得なしでサイトだけ作り直す
   workflow_dispatch:
     inputs:
       only:
