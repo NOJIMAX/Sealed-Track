@@ -258,7 +258,9 @@ function build(list, decks) {
       hareruya: { JP: hr.JP && { fetched: hr.JP.fetched, complete: hr.JP.complete, n: hr.JP.n, bySearch: !!hr.JP.bySearch }, EN: hr.EN && { fetched: hr.EN.fetched, complete: hr.EN.complete, n: hr.EN.n, bySearch: !!hr.EN.bySearch } },
       history: history.filter(h => h.file === file).map(h => [h.day, h.mkt, h.buyJP, h.buyEN]),
     });
-    summary.push({ file, name, code, date, product: PRODUCT_JP[code] || code, buyJP: rec.buyJP, buyEN: rec.buyEN, hitJP: buyHit.JP, hitEN: buyHit.EN, noneJP: !!(hr.JP && hr.JP.n === 0 && !hr.JP.bySearch), noneEN: !!(hr.EN && hr.EN.n === 0 && !hr.EN.bySearch) });
+    // 一覧からカード名で探せるよう、買取掲載のあるカードの名前と価格を持たせる
+    const pc = cards.filter(r => (r.JP && r.JP[0]) || (r.EN && r.EN[0])).map(r => [r.j || '', r.n, (r.JP && r.JP[0]) || 0, (r.EN && r.EN[0]) || 0]);
+    summary.push({ file, name, code, date, product: PRODUCT_JP[code] || code, pc, buyJP: rec.buyJP, buyEN: rec.buyEN, hitJP: buyHit.JP, hitEN: buyHit.EN, noneJP: !!(hr.JP && hr.JP.n === 0 && !hr.JP.bySearch), noneEN: !!(hr.EN && hr.EN.n === 0 && !hr.EN.bySearch) });
   }
   history.sort((a, b) => a.day.localeCompare(b.day) || a.file.localeCompare(b.file));
   writeHistory(history);
