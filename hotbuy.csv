@@ -1,72 +1,72 @@
 # 東京MTG HOTBUY（買取表）
-# 発行日: 2026-12-28
-# 画像: hbl01_007995.jpg hbl02_007530.jpg hbl03_006997.jpg hbl04_007035.jpg hbl05_006730.jpg hbl06_006626.jpg hbl07_006648.jpg hbl08_006673.jpg hbl09_006683.jpg hbl11_006637.jpg hbl13_006794.jpg hbl14_006865.jpg hbl19_000475.jpg hbl20_000304.jpg hbl21_000322.jpg hbl22_000387.jpg hbl26_000180.jpg hbl27_000312.jpg hbl28_000234.jpg hbl29_000203.jpg hbl30_000185.jpg
+# 発行日: 2027-01-02
+# 画像: hbl01_008001.jpg hbl02_007537.jpg hbl03_007003.jpg hbl04_007040.jpg hbl05_006735.jpg hbl06_006631.jpg hbl07_006652.jpg hbl08_006678.jpg hbl09_006687.jpg hbl11_006642.jpg hbl13_006798.jpg hbl14_006870.jpg hbl19_000480.jpg hbl20_000309.jpg hbl21_000327.jpg hbl22_000391.jpg hbl26_000184.jpg hbl27_000317.jpg hbl28_000239.jpg hbl29_000210.jpg hbl30_000189.jpg
 # 出典: https://tokyomtg.com/content.html?p=hotbuylist の買取表画像から読み取り
 # 列: カード名, セット（空白区切り。ALL=全セット、空欄=指定なし）, JP価格, JPの版（空欄=通常版、FOIL・SURGE など）, EN価格, ENの版
 # 価格が空欄の言語は買取表に記載なし。カード名の * は「読めなかった部分」（その部分は何でも一致）。
 # 毎日1回、予約タスクが買取表を確認し、画像が変わっていたら読み直して差し替えます（手順は tools/HOTBUY.md）。
 name,sets,jp,jp_kind,en,en_kind
-ビバリー・クラッシャー医師,TRK,800,,700,
-データ少佐,TRK,800,,300,
+ビバリー・クラッシャー医師,TRK,600,,700,
+データ少佐,TRK,600,,300,
 科学技官、ミスター・スポック,TRK,800,,1200,
-復讐心、カーン,TRK,600,,500,
-テランの皇帝、ジョージャウ,TRK,1000,,1000,
+復讐心、カーン,TRK,300,,400,
+テランの皇帝、ジョージャウ,TRK,800,,800,
 死など大したことない,TRK,400,,1500,
 ジェイムズ・T・カーク船長,TRK,3000,,3500,
-慎ましき経営者、クワーク,TRK,700,,600,
-キャスリン・ジェインウェイ艦長,TRK,500,,600,
-ジョセフ・ムベンガ医師,TRK,400,,700,
-ボーグ・キューブ,TRK,800,,2000,
-結晶構造の実存体,TRK,600,,600,
+慎ましき経営者、クワーク,TRK,500,,500,
+キャスリン・ジェインウェイ艦長,TRK,400,,600,
+ジョセフ・ムベンガ医師,TRK,300,,800,
+ボーグ・キューブ,TRK,900,,2000,
+結晶構造の実存体,TRK,400,,600,
 ディープ・スペース・ナイン,TRK,10000,,9000,
-血の墓所,TRK ECL,700,,700,
+血の墓所,TRK,600,,600,
 繁殖池,TRK,300,,700,
-神無き祭殿,TRK,500,,700,
+神無き祭殿,TRK,400,,700,
 神聖なる泉,TRK,600,,700,
 草むした墓,TRK GRN RTR,500,,600,
-聖なる鋳造所,TRK,500,,700,
-蒸気孔,TRK GRN RTR,800,,800,
-踏み鳴らされる地,TRK,300,,600,
+聖なる鋳造所,TRK,400,,700,
+蒸気孔,TRK,800,,800,
+踏み鳴らされる地,TRK EOE,300,,600,
 寺院の庭,TRK,300,,600,
 湿った墓,TRK GRN,600,,800,
-イエネコ、スポット,TRC,1300,,700,
+イエネコ、スポット,TRC,1000,,600,
 黙示録、シェオルドレッド,SDS,7500,FOIL,11000,FOIL
 ファイレクシアの塔,SDS,2500,FOIL,3000,FOIL
-司令席,TRC,700,,500,
-召喚：バハムート,FIN,2500,,3500,
-煌びやかなる豪奢,HOB,4500,,5000,
-煌びやかなる豪奢,HOB,6000,,7000,
-谷間の国の王妃,HOB,2700,,2700,
-マインド・ストーン,MSH,6500,,8000,
-喜びあふれる太陽生まれ,EOE,1700,,2200,
+司令席,TRC,500,,400,
+召喚：バハムート,FIN,3300,,3500,
+煌びやかなる豪奢,HOB,5000,,5500,
+煌びやかなる豪奢,HOB,6000,,7500,
+谷間の国の王妃,HOB,3000,,3000,
+マインド・ストーン,MSH,7500,,8000,
+喜びあふれる太陽生まれ,EOE,2000,,2200,
 世慣れた見張り、デルニー,MKM,2500,,4500,
 理論家、ジェイス・ベレレン,FRA,6500,,6500,
-月影,ECL,6500,,4500,
-月影,ECL,6500,,4500,
+月影,ECL,7000,,5000,
+月影,ECL,7000,,5000,
 フラッシュバック,SOS,800,,700,
 峰の恐怖,OTJ M21,2000,,3500,
 並外れた語り部,ECL,2000,,2000,
-カンフーの達人、シャン・チー,MSH,1000,,1200,
-孔蹄のビヒモス,TDM,1300,,2500,
+カンフーの達人、シャン・チー,MSH,1200,,1200,
+孔蹄のビヒモス,TDM,1500,,2500,
 倍増の季節,FDN CMM 2XM BBD,2400,,3200,
 倍増の季節,WOT,3500,,4200,
-ウロボロイド,EOE,3500,,3500,
-ぶっとび全開、ミケランジェロ,TMT,1200,,800,
-悪夢滅ぼし、魁渡,DSK,2000,,1800,
+ウロボロイド,EOE,4500,,4500,
+ぶっとび全開、ミケランジェロ,TMT,1300,,900,
+悪夢滅ぼし、魁渡,DSK,2000,,2000,
 うろつく玉座,MAR LCI,4500,,5500,
-ユートロムの武人、クランゲ,TMT,2700,,2700,
-バスターソード,FIN,4500,,9500,
-マルチバースへの通り道,SPM,1800,,1300,
+ユートロムの武人、クランゲ,TMT,3300,,3300,
+バスターソード,FIN,5000,,10000,
+マルチバースへの通り道,SPM,1500,,1300,
 放棄された気の寺,TLA,800,,700,
-ブリーチボーンの境界,DFT,1300,,1300,
+ブリーチボーンの境界,DFT,1500,,1500,
 サンビロウの境界,DFT,1800,,1300,
 リバーパイアーの境界,DFT,2500,,2000,
-ウェイストウッドの境界,DFT,1500,,1200,
-魂の洞窟,LCI ZNE MM3,7000,,6500,
+ウェイストウッドの境界,DFT,1200,,1200,
+魂の洞窟,LCI,7000,,6500,
 希望の天使アヴァシン,CMM 2XM IMA,2300,,3500,
 カリスマ溢れる征服者,LCC,4000,,4000,
 エスパーの歩哨,MH2,3500,,6000,
-テフェリーの防御,2X2 C17,2500,,4800,
+テフェリーの防御,2X2 C17,2800,,4800,
 アクローマの意志,M3C LCC CMR,1300,,2000,
 皆に命を！,WHO,3300,SURGE,3300,SURGE
 息詰まる徴税,CMM 2X2 RNA,3800,,6500,
@@ -75,9 +75,9 @@ name,sets,jp,jp_kind,en,en_kind
 選定された行進,AKH,3000,,6000,
 土地税,SOC,1000,,1300,
 悟りの教示者,DMR EMA 6ED MIR,2500,,3500,
-大修道士、エリシュ・ノーン,IMA MM2,2000,,2500,
-テューンの大天使,2XM IMA M14,1500,,4500,
-完璧な策略,CMM,1300,,1500,
+大修道士、エリシュ・ノーン,MM2,2000,,2500,
+テューンの大天使,2XM IMA M14,2000,,4500,
+完璧な策略,CMM ONC,1300,,1500,
 オートンの兵士,WHO,3300,,2000,
 二十本指のカエル,BLC,2000,,1500,
 リスティックの研究,FCA,7500,,10000,
@@ -91,7 +91,7 @@ name,sets,jp,jp_kind,en,en_kind
 神秘的負荷,DMR,2300,,2000,
 白鳥の歌,THS,1500,,1500,
 白鳥の歌,SLD,2500,,4500,
-神秘の教示者,DMR,1100,,1700,
+神秘の教示者,DMR EMA 6ED MIR,1100,,1700,
 ファンシー・フラッシュ,FIC,8000,,8000,
 刺のある研究,C21,1200,,1500,
 闇市の人脈,CLB,2800,,3500,
@@ -99,15 +99,15 @@ name,sets,jp,jp_kind,en,en_kind
 極上の血,LCC,3300,,3800,
 滅び,MM3,1500,,2500,
 繰り返す悪夢,EXO,4000,,8000,
-スランの医師、ヨーグモス,DMR MH1,1800,,3300,
+スランの医師、ヨーグモス,MH1,1800,,3300,
 悪魔の教示者,CMM UMA,8000,,8000,
 吸血の教示者,DMR CMR,4500,,6500,
-吸血の教示者,DMR CMR EMA 6ED,4500,,6500,
+吸血の教示者,DMR CMR EMA 6ED,5000,,6500,
 伝国の玉璽,2X2,12000,,17000,
 略奪総督、エヴェレス,J25,2500,,700,
 血に飢えた征服者,FDN,2200,,4500,
 囁く毒蛇、アフェリア,J25,3500,,2300,
-偏向はたき,CMM C20,8000,,9000,
+偏向はたき,CMM C20,9500,,9500,
 偏向はたき,CMM,11000,,13000,
 エインシャント・カッパー・ドラゴン,FCA CLB,8000,,12500,
 ギャンブル,DMR UMA EMA,1300,,1500,
@@ -127,23 +127,23 @@ name,sets,jp,jp_kind,en,en_kind
 破滅の終焉,CMM,2000,,4000,
 似通った生命,WOT ISD,2200,,3500,
 喜ぶハーフリング,HOC LTR,2500,,2500,
-森の知恵,DMR EMA,2300,,2800,
-俗世の教示者,DMR MIR,2000,,2200,
+森の知恵,SPG DMR EMA,2300,,2800,
+俗世の教示者,DMR MIR,2000,,2500,
 巨体の墓裂き,TDC,1300,,1100,
-魔女、ヤ・シュトラ・ルル,FIC,21000,,22000,
-円渦海峡の暴君、アシー,DSC,1700,,1700,
+魔女、ヤ・シュトラ・ルル,FIC,20000,,22000,
+円渦海峡の暴君、アシー,DSC,2000,,2000,
 法務官の声、アトラクサ,2XM,1200,,2500,
 オパールのモックス,2XM MM2 SOM,28000,,28000,
-一つの指輪,LTR BUNDLE,16000,,16000,
+一つの指輪,LTR BUNDLE,18000,,18000,
 ファイレクシアの供犠台,2X2 UMA,3500,,5500,
-ファイレクシアの供犠台,2X2,3500,,7000,
+ファイレクシアの供犠台,2X2 INV,4000,,7000,
 饗宴と飢餓の剣,ACR,2800,,3800,
 双晶の杖,NCC C20,1200,,2000,
 ソーズマンの刃金,MSC,1300,,1300,
-師範の占い独楽,2X2,3000,,3000,
+師範の占い独楽,2X2 EMA,3300,,3500,
 オゾリス,IKO,2200,,5000,
-ヨーグモスの墳墓、アーボーグ,UMA M15,3500,,5500,
-家路,C16 C13 CMD,1700,,1700,
+ヨーグモスの墳墓、アーボーグ,M15,3500,,5500,
+家路,C16 C13,2000,,1800,
 魔女の診療所,DSC C21,1200,,1200,
 渦巻く温泉,SOC,1000,,1000,
 渦巻く原生林,SOC,1000,,1000,
@@ -157,11 +157,11 @@ name,sets,jp,jp_kind,en,en_kind
 救いの手,SOA,1200,SILVER SCROLL,,
 一時の猶予,SOA,2200,SILVER SCROLL,,
 遺棄の風,SOA,8000,SILVER SCROLL,,
-サイクロンの裂け目,SOA,37000,SILVER SCROLL,,
+サイクロンの裂け目,SOA,40000,SILVER SCROLL,,
 目くらまし,SOA,5000,SILVER SCROLL,,
-狼狽の嵐,SOA,22000,SILVER SCROLL,,
+狼狽の嵐,SOA,27000,SILVER SCROLL,,
 意志の力,SOA,120000,SILVER SCROLL,,
-猿術,SOA,2800,SILVER SCROLL,,
+猿術,SOA,3300,SILVER SCROLL,,
 呪文貫き,SOA,4500,SILVER SCROLL,,
 小悪疫,SOA,1100,SILVER SCROLL,,
 吸血の教示者,SOA,55000,SILVER SCROLL,,
@@ -183,13 +183,13 @@ name,sets,jp,jp_kind,en,en_kind
 ティファ・ロックハート,,,,750000,FOIL
 ティファ・ロックハート,,,,320000,
 ロフガフフの息子、ログラクフ,,70000,FOIL,150000,FOIL
-ロフガフフの息子、ログラクフ,,25000,,52000,
+ロフガフフの息子、ログラクフ,,25000,,50000,
 否定の力,BUYABOX,250000,,,
 永遠の放浪者,,120000,FOIL,,
 乾燥台地,SPG,40000,DRAGONSCALE,55000,DRAGONSCALE
 湿地の干潟,SPG,50000,DRAGONSCALE,55000,DRAGONSCALE
-霧深い雨林,SPG,80000,DRAGONSCALE,70000,DRAGONSCALE
-沸騰する小湖,SPG,60000,DRAGONSCALE,75000,DRAGONSCALE
+霧深い雨林,SPG,70000,DRAGONSCALE,70000,DRAGONSCALE
+沸騰する小湖,SPG,60000,DRAGONSCALE,70000,DRAGONSCALE
 新緑の地下墓地,SPG,45000,DRAGONSCALE,45000,DRAGONSCALE
 魂の洞窟,LCI,,,160000,FOIL
 魂の洞窟,LCI,,,75000,FOIL
@@ -203,25 +203,25 @@ name,sets,jp,jp_kind,en,en_kind
 刈り手、ベイレン,BLB,80000,RAISED,65000,RAISED
 精神壊しの罠,OTP,,,50000,TEXTURED
 マナ吸収,OTP,,,50000,TEXTURED
-マナの合流点,EOS,35000,GALAXY,75000,GALAXY
+マナの合流点,EOS,25000,GALAXY,75000,GALAXY
 宝石の洞窟,EOS,45000,GALAXY,65000,GALAXY
 英雄の公有地,EOS,20000,GALAXY,45000,GALAXY
 発明博覧会,EOS,12000,GALAXY,40000,GALAXY
 露天鉱床,EOS,15000,GALAXY,40000,GALAXY
 補充,UDS,85000,FOIL,140000,FOIL
 パララクスの波,NEM,48000,FOIL,65000,FOIL
-オアリムの詠唱,PLS,75000,FOIL,90000,FOIL
+オアリムの詠唱,PLS,80000,FOIL,100000,FOIL
 渦まく知識,MMQ,65000,FOIL,100000,FOIL
-誤った指図,MMQ,100000,FOIL,120000,FOIL
+誤った指図,MMQ,140000,FOIL,180000,FOIL
 目くらまし,NEM,55000,FOIL,45000,FOIL
 もみ消し,SCG,125000,FOIL,85000,FOIL
 蒸気の連鎖,ONS,50000,FOIL,42000,FOIL
-暗黒の儀式,MMQ,95000,FOIL,100000,FOIL
+暗黒の儀式,MMQ,100000,FOIL,140000,FOIL
 汚れた契約,ODY,80000,FOIL,90000,FOIL
 陰謀団の儀式,TOR,25000,FOIL,25000,FOIL
 陰謀団式療法,JUD,45000,FOIL,38000,FOIL
-最後の賭け,7ED,200000,FOIL,250000,FOIL
-極楽鳥,7ED,340000,FOIL,380000,FOIL
+最後の賭け,7ED,200000,FOIL,300000,FOIL
+極楽鳥,7ED,350000,FOIL,500000,FOIL
 種子生まれの詩神,LGN,45000,FOIL,40000,FOIL
 翻弄する魔道士,PLS,40000,FOIL,40000,FOIL
 厳かなモノリス,ULG,700000,FOIL,700000,FOIL
@@ -262,17 +262,17 @@ name,sets,jp,jp_kind,en,en_kind
 聖別されたスフィンクス,MPS,,,16000,FOIL
 対抗呪文,MPS CONV,,,14000,FOIL
 目くらまし,MPS,,,28000,FOIL
-否定の契約,MPS,,,25000,FOIL
+否定の契約,MPS,,,22000,FOIL
 全知,MPS,,,22000,FOIL
 最後の審判,MPS,,,14000,FOIL
-思考囲い,MPS,,,16000,FOIL
+思考囲い,MPS,,,18000,FOIL
 スカラベの神,MPS,,,23000,FOIL
-剣を鍬に,TRC FRC,100,,100,
+剣を鍬に,TRC,100,,100,
 過大な贈り物,CMM,30,,30,
 亡霊の牢獄,SOC,300,,400,
 盲従,RVR C17 C16,300,,700,
 無私の霊魂,SOC TDC BLC J22 CLB EMN,100,,100,
-思案,TRC TDC WHO,200,,200,
+思案,TRC,200,,200,
 秘儀の否定,SOC WOC VOC,300,,300,
 断れない提案,FDN,100,,500,
 プロパガンダ,MSC,100,,150,
@@ -282,7 +282,7 @@ name,sets,jp,jp_kind,en,en_kind
 犠牲,TDC,30,,50,
 命取りの論争,MSC,30,,50,
 冒涜の行動,ALL,100,,100,
-混沌のねじれ,SOC,50,,100,
+混沌のねじれ,ALL,50,,100,
 大勝ち,MSC,30,,100,
 内にいる獣,ALL,50,,50,
 自然の知識,TRC,50,,100,
@@ -299,7 +299,7 @@ name,sets,jp,jp_kind,en,en_kind
 暗殺者の戦利品,SOC TMC ECC,50,,50,
 苦渋の破棄,SOC,50,,200,
 ボロスの魔除け,ALL,300,,600,
-野生の律動,NEC,100,,300,
+野生の律動,PZA RVR LCC NEC RNA,100,,300,
 ドビンの拒否権,WAR,30,,100,
 成長のらせん,DSC,10,,10,
 ラクドスの魔除け,DSC GK2,50,,150,
@@ -337,65 +337,65 @@ name,sets,jp,jp_kind,en,en_kind
 不浄なる者、ミケウス,SLD,,,30000,FOIL
 稲妻,SLP,,,17000,FOIL
 極楽鳥,SLD,,,8000,FOIL
-レギサウルスの頭目,SLD,,,3000,RAINBOW
+レギサウルスの頭目,SLD,,,3500,RAINBOW
 木霊の手の内,SLD,,,13000,
 木霊の手の内,SLD,,,30000,FOIL
-巨大なるカーリア,SLD,,,11000,
+巨大なるカーリア,SLD,,,12000,
 ウィンドグレイス卿,SLD,,,17000,FOIL
-最深淵の海蛇,SLD,,,3500,
+最深淵の海蛇,SLD,,,4000,
 最深淵の海蛇,SLD,,,3500,FOIL
-秘儀の印鑑,SLD,,,10000,GALAXY
-太陽の指輪,SLC SLD,,,19000,GALAXY
+秘儀の印鑑,SLD,,,9000,GALAXY
+太陽の指輪,SLD,,,19000,GALAXY
 平地,SLP,,,35000,FOIL
 "Ekthi, Contaminator Priest",MBC,,,11000,
 Grakk the Pacifist,MBC,,,300,
 "Nivea, Beloved Battlemage",MBC,,,1800,
-"Seluma, Light of Aysen",MBC,,,5500,
+"Seluma, Light of Aysen",MBC,,,6000,
 "Worzel, the Protector",MBC,,,1700,
 "Yume, Chronicler of Valor",MBC,,,1000,
-"Dyfed, the Guiding Hand",MBC,,,400,
-"Flitwing, Lyev Detective",MBC,,,200,
+"Dyfed, the Guiding Hand",MBC,,,500,
+"Flitwing, Lyev Detective",MBC,,,300,
 Grandmother Goby,MBC,,,400,
 Gustha Ebbasdotter,MBC,,,500,
-"Sash and Waistcoat, Unme*",MBC,,,900,
+"Sash and Waistcoat, Unme*",MBC,,,800,
 "Tolabow, Loch Rascal",MBC,,,1300,
-"Boss Uramon, Shadow's Reach",MBC,,,900,
-"Istvan, Butcher of Eln",MBC,,,600,
-"Kuroki, Thief of Talents",MBC,,,1300,
+"Boss Uramon, Shadow's Reach",MBC,,,800,
+"Istvan, Butcher of Eln",MBC,,,800,
+"Kuroki, Thief of Talents",MBC,,,1000,
 Miss Highwater,MBC,,,600,
-Olinda the Oblivious,MBC,,,3800,
-"Sahir, Visitor in Darkness",MBC,,,100,
-"Thomil, the Destroyer",MBC,,,2000,
+Olinda the Oblivious,MBC,,,3300,
+"Sahir, Visitor in Darkness",MBC,,,150,
+"Thomil, the Destroyer",MBC,,,3000,
 Valko Indorian,MBC,,,1300,
 Balefang the Unslayable,MBC,,,1000,
 "Chira, All In",MBC,,,600,
 Dragon's Smile,MBC,,,1300,
 "Jabs, Mistress of Mockery",MBC,,,600,
 Joven and Chandler,MBC,,,300,
-"Matoc, Lavamancer",MBC,,,200,
+"Matoc, Lavamancer",MBC,,,300,
 The Unluckiest Planeswalker,MBC,,,1000,
-"Autumn Willow, Harmony",MBC,,,300,
+"Autumn Willow, Harmony",MBC,,,400,
 Blor the Impervious,MBC,,,4500,
 "Glava, Five-Advents Mage",MBC,,,400,
-Greensleeves,MBC,,,500,
-"Maular, the Next Evolution",MBC,,,4800,
+Greensleeves,MBC,,,600,
+"Maular, the Next Evolution",MBC,,,5000,
 "Meatsqueak, Hoard Lord",MBC,,,3500,
 Arzakon,MBC,,,4000,
-Ashaya's Enduring Bond,MBC,,,1200,
+Ashaya's Enduring Bond,MBC,,,1500,
 Chief Magistrate of Mercadia,MBC,,,600,
 "Davvol, Evincar of Rath",MBC,,,400,
-"Elda, Conjurer of Spectacle",MBC,,,1800,
+"Elda, Conjurer of Spectacle",MBC,,,1500,
 "Feroz, Ulgrotha's Warden",MBC,,,1300,
-"Grizzlegom, Hurloon Hero",MBC,,,1300,
+"Grizzlegom, Hurloon Hero",MBC,,,1500,
 "Homer, the Hermit",MBC,,,8000,
-"Itazura, Lingering Wick",MBC,,,1500,
+"Itazura, Lingering Wick",MBC,,,2500,
 "Jandor, Fortuned Traveler",MBC,,,400,
-"Lyna, Veil of Vengeance",MBC,,,800,
+"Lyna, Veil of Vengeance",MBC,,,1000,
 The Madcap Jester,MBC,,,2500,
-"Massimo, the Magician",MBC,,,2500,
-The Muckslinger Gang,MBC,,,1700,
-Nephilim Epochal,MBC,,,600,
-"*lag and Miau, New Friends",MBC,,,2500,
+"Massimo, the Magician",MBC,,,3000,
+The Muckslinger Gang,MBC,,,2500,
+Nephilim Epochal,MBC,,,800,
+"*lag and Miau, New Friends",MBC,,,3000,
 "Rikala, Homarid King",MBC,,,600,
 "Selenia, the Cursed Heart",MBC,,,2200,
 Sifa Grent,MBC,,,1000,
@@ -404,7 +404,7 @@ Sifa Grent,MBC,,,1000,
 "Uugguu, the Omniplasm",MBC,,,4000,
 "Venser, Visionary Traveler",MBC,,,500,
 The Weaver King,MBC,,,1500,
-"Whtz, the Bibliophile",MBC,,,2500,
+"Whtz, the Bibliophile",MBC,,,4000,
 "*agorka, Mother of Sanctu*",MBC,,,700,
 The Everforger,MBC,,,3800,
 "Ekthi, Contaminator Priest",MBC,,,30000,FOIL
